@@ -1,48 +1,78 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Bons de sortie</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Bons de sortie')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='bs'">
-<main class="content">
+<main>
 	<div class="page-head">
 		<div>
-			<div class="subtitle">Mouvements</div>
+			<div class="subtitle">Mouvements · Sorties</div>
 			<h1 class="editorial">Bons de sortie</h1>
 		</div>
-		<a class="btn-invio" th:href="@{/bons-sortie/nouveau}">
+		<a class="btn-invio-mint" th:href="@{/bons-sortie/nouveau}">
 			<i class="bi bi-plus-lg"></i> Nouveau bon de sortie
 		</a>
 	</div>
-	<div class="panel">
-		<table class="invio-table">
-			<thead>
-				<tr><th>Référence</th><th>Service</th><th>Date</th><th>Statut</th><th>Actions</th></tr>
-			</thead>
-			<tbody>
-				<tr th:each="d : ${documents}">
-					<td class="mono" th:text="${d.reference}">REF</td>
-					<td th:text="${d.serviceBeneficiaire?.nom} ?: '-'">-</td>
-					<td th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</td>
-					<td><span class="badge-statut" th:text="${d.statut.name()}"
-					          th:classappend="${d.statut.name()}">BROUILLON</span></td>
-					<td>
-						<a class="panel-link" th:if="${d.statut.name() == 'BROUILLON'}"
-						   th:href="@{/bons-sortie/{id}/modifier(id=${d.id})}">Modifier</a>
-						<form th:if="${d.statut.name() == 'BROUILLON'}"
-						      th:action="@{/bons-sortie/{id}/valider(id=${d.id})}" method="post"
-						      style="display:inline;margin-left:8px;">
-							<button class="btn-invio" type="submit" style="padding:5px 10px;font-size:12px;">Valider</button>
-						</form>
-						<form th:if="${d.statut.name() == 'BROUILLON'}"
-						      th:action="@{/bons-sortie/{id}/annuler(id=${d.id})}" method="post"
-						      style="display:inline;margin-left:6px;">
-							<button class="btn-danger" type="submit" style="padding:5px 10px;">Annuler</button>
-						</form>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-		<div th:if="${documents.isEmpty()}" class="empty">Aucun bon de sortie.</div>
+
+	<div class="panel" id="docsPanel">
+		<div class="module-toolbar">
+			<div class="filter-tabs" role="tablist" aria-label="Filtrer par statut">
+				<button type="button" class="filter-tab active" data-doc-filter="all">
+					Tous · <span th:text="${#lists.size(documents)}">0</span>
+				</button>
+				<button type="button" class="filter-tab" data-doc-filter="BROUILLON">Brouillons</button>
+				<button type="button" class="filter-tab" data-doc-filter="VALIDE">Validés</button>
+				<button type="button" class="filter-tab" data-doc-filter="ANNULE">Annulés</button>
+			</div>
+			<div class="panel-subtitle">Affectations aux services</div>
+		</div>
+
+		<div class="table-wrap" th:if="${!documents.isEmpty()}">
+			<table class="invio-table">
+				<thead>
+					<tr>
+						<th>Référence</th>
+						<th>Service bénéficiaire</th>
+						<th>Date</th>
+						<th>Commentaire</th>
+						<th>Statut</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="d : ${documents}" th:attr="data-doc-statut=${d.statut.name()}">
+						<td class="mono" th:text="${d.reference}">BS-REF</td>
+						<td class="prod-cell">
+							<div class="p-name" th:text="${d.serviceBeneficiaire?.nom} ?: '—'">—</div>
+						</td>
+						<td class="mono" th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</td>
+						<td th:text="${d.commentaire != null and !d.commentaire.isBlank() ? d.commentaire : '—'}">—</td>
+						<td>
+							<span class="badge-statut"
+							      th:classappend="${d.statut.name()}"
+							      th:text="${d.statut.name() == 'BROUILLON' ? 'Brouillon' : (d.statut.name() == 'VALIDE' ? 'Validé' : 'Annulé')}">Brouillon</span>
+						</td>
+						<td>
+							<div class="table-actions" th:if="${d.statut.name() == 'BROUILLON'}">
+								<a class="btn-mint-outline" th:href="@{/bons-sortie/{id}/modifier(id=${d.id})}">Modifier</a>
+								<form th:action="@{/bons-sortie/{id}/valider(id=${d.id})}" method="post" class="m-0">
+									<button class="btn-invio-mint btn-sm" type="submit">Valider</button>
+								</form>
+								<form th:action="@{/bons-sortie/{id}/annuler(id=${d.id})}" method="post" class="m-0"
+								      onsubmit="return confirm('Annuler ce bon de sortie ?');">
+									<button class="btn-danger" type="submit">Annuler</button>
+								</form>
+							</div>
+							<span class="panel-subtitle" th:if="${d.statut.name() != 'BROUILLON'}">Verrouillé</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div th:if="${documents.isEmpty()}" class="empty">
+			<i class="bi bi-file-earmark-arrow-up"></i>
+			Aucun bon de sortie enregistré.
+		</div>
 	</div>
 </main>
 </div>

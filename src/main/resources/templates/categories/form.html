@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Catégorie</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Catégorie')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='categories'">
-<main class="content">
+<main>
 	<div class="page-head">
 		<div>
 			<div class="subtitle">Référentiels</div>
@@ -18,7 +18,7 @@
 				<label for="nom">Nom *</label>
 				<input type="text" id="nom" th:field="*{nom}" required>
 			</div>
-			<button class="btn-invio" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
 		</form>
 	</div>
 </main>

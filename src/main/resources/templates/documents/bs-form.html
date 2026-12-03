@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Bon de sortie</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Bon de sortie')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='bs'">
-<main class="content">
+<main>
 	<div class="page-head">
 		<div>
-			<div class="subtitle">Mouvements</div>
+			<div class="subtitle">Mouvements · Sorties</div>
 			<h1 class="editorial"
 			    th:text="${document == null} ? 'Nouveau bon de sortie' : 'Modifier ' + ${document.reference}">Bon de sortie</h1>
 		</div>
 		<a class="btn-ghost" th:href="@{/bons-sortie}"><i class="bi bi-arrow-left"></i> Retour</a>
 	</div>
 
-	<div class="form-card" style="max-width:none;">
+	<div class="form-card form-wide">
 		<form th:action="${document == null} ? @{/bons-sortie} : @{/bons-sortie/{id}/modifier(id=${document.id})}"
 		      method="post">
 			<div class="form-row">
@@ -32,11 +32,22 @@
 			</div>
 			<div class="form-group">
 				<label for="commentaire">Commentaire</label>
-				<input type="text" id="commentaire" name="commentaire" th:value="${document?.commentaire}">
+				<input type="text" id="commentaire" name="commentaire"
+				       placeholder="Motif de la demande, bénéficiaire..."
+				       th:value="${document?.commentaire}">
 			</div>
 
-			<div class="panel" style="margin:18px 0;">
-				<div class="panel-title" style="margin-bottom:14px;">Lignes du document</div>
+			<div class="panel" style="margin:20px 0;background:var(--invio-bg);">
+				<div class="panel-head">
+					<div>
+						<div class="panel-title">Lignes du document</div>
+						<div class="panel-subtitle">Produits et quantités affectées</div>
+					</div>
+					<button class="btn-mint-outline" id="addLigne" type="button">
+						<i class="bi bi-plus-lg"></i> Ajouter une ligne
+					</button>
+				</div>
+
 				<div id="lignesContainer">
 					<div class="ligne-row" th:if="${document == null}">
 						<div class="form-group">
@@ -51,9 +62,12 @@
 							<input type="number" name="quantite" min="1" value="1" required>
 						</div>
 						<div>
-							<button class="btn-danger remove-ligne" type="button" style="height:42px;">✕</button>
+							<button class="btn-danger remove-ligne" type="button" style="height:42px;" title="Retirer la ligne">
+								<i class="bi bi-trash"></i>
+							</button>
 						</div>
 					</div>
+
 					<div class="ligne-row" th:each="l : ${document?.lignes}">
 						<div class="form-group">
 							<label>Produit</label>
@@ -68,16 +82,15 @@
 							<input type="number" name="quantite" min="1" th:value="${l.quantite}" required>
 						</div>
 						<div>
-							<button class="btn-danger remove-ligne" type="button" style="height:42px;">✕</button>
+							<button class="btn-danger remove-ligne" type="button" style="height:42px;" title="Retirer la ligne">
+								<i class="bi bi-trash"></i>
+							</button>
 						</div>
 					</div>
 				</div>
-				<button class="btn-ghost" id="addLigne" type="button">
-					<i class="bi bi-plus-lg"></i> Ajouter une ligne
-				</button>
 			</div>
 
-			<button class="btn-invio" type="submit"><i class="bi bi-check-lg"></i> Enregistrer le brouillon</button>
+			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Enregistrer le brouillon</button>
 		</form>
 	</div>
 
@@ -95,7 +108,9 @@
 				<input type="number" name="quantite" min="1" value="1" required>
 			</div>
 			<div>
-				<button class="btn-danger remove-ligne" type="button" style="height:42px;">✕</button>
+				<button class="btn-danger remove-ligne" type="button" style="height:42px;" title="Retirer la ligne">
+					<i class="bi bi-trash"></i>
+				</button>
 			</div>
 		</div>
 	</template>

@@ -1,42 +1,65 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Services bénéficiaires</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Services bénéficiaires')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='services'">
-<main class="content">
+<main>
 	<div class="page-head">
 		<div>
 			<div class="subtitle">Référentiels</div>
 			<h1 class="editorial">Services bénéficiaires</h1>
 		</div>
-		<a class="btn-invio" sec:authorize="hasRole('ADMIN')" th:href="@{/services/nouveau}">
+		<a class="btn-invio-mint" sec:authorize="hasRole('ADMIN')" th:href="@{/services/nouveau}">
 			<i class="bi bi-plus-lg"></i> Nouveau service
 		</a>
 	</div>
+
 	<div class="panel">
-		<table class="invio-table">
-			<thead><tr><th>Nom</th><th>Responsable</th><th>Téléphone</th><th>Localisation</th>
-				<th sec:authorize="hasRole('ADMIN')">Actions</th></tr>
-			</thead>
-			<tbody>
-				<tr th:each="s : ${services}">
-					<td th:text="${s.nom}">Nom</td>
-					<td th:text="${s.responsable}">-</td>
-					<td th:text="${s.telephone}">-</td>
-					<td th:text="${s.localisation}">-</td>
-					<td sec:authorize="hasRole('ADMIN')">
-						<a class="panel-link" th:href="@{/services/{id}/modifier(id=${s.id})}">Modifier</a>
-						<form th:action="@{/services/{id}/supprimer(id=${s.id})}" method="post"
-						      style="display:inline;margin-left:10px;"
-						      onsubmit="return confirm('Supprimer ce service ?');">
-							<button class="btn-danger" type="submit">Supprimer</button>
-						</form>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-		<div th:if="${services.isEmpty()}" class="empty">Aucun service enregistré.</div>
+		<div class="module-toolbar">
+			<form class="module-search-form" th:action="@{/services}" method="get">
+				<input class="module-search-input" type="text" name="recherche" th:value="${recherche}"
+				       placeholder="Rechercher un service...">
+				<button class="btn-outline" type="submit"><i class="bi bi-search"></i> Filtrer</button>
+				<a class="btn-ghost btn-sm" th:if="${recherche != null and !recherche.isBlank()}" th:href="@{/services}">Réinitialiser</a>
+			</form>
+			<div class="panel-subtitle" th:text="${#lists.size(services)} + ' service(s)'">0 service(s)</div>
+		</div>
+
+		<div class="table-wrap" th:if="${!services.isEmpty()}">
+			<table class="invio-table">
+				<thead>
+					<tr>
+						<th>Nom</th>
+						<th>Responsable</th>
+						<th>Téléphone</th>
+						<th>Localisation</th>
+						<th sec:authorize="hasRole('ADMIN')">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="s : ${services}">
+						<td class="prod-cell"><div class="p-name" th:text="${s.nom}">Nom</div></td>
+						<td th:text="${s.responsable} ?: '—'">—</td>
+						<td class="mono" th:text="${s.telephone} ?: '—'">—</td>
+						<td th:text="${s.localisation} ?: '—'">—</td>
+						<td sec:authorize="hasRole('ADMIN')">
+							<div class="table-actions">
+								<a class="btn-mint-outline" th:href="@{/services/{id}/modifier(id=${s.id})}">Modifier</a>
+								<form th:action="@{/services/{id}/supprimer(id=${s.id})}" method="post" class="m-0"
+								      onsubmit="return confirm('Supprimer ce service ?');">
+									<button class="btn-danger" type="submit">Supprimer</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div th:if="${services.isEmpty()}" class="empty">
+			<i class="bi bi-building"></i>
+			Aucun service enregistré.
+		</div>
 	</div>
 </main>
 </div>

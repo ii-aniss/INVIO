@@ -1,35 +1,65 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Alertes stock</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Alertes de stock')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='alertes'">
-<main class="content">
+<main>
 	<div class="page-head">
 		<div>
-			<div class="subtitle">Stock</div>
+			<div class="subtitle">Consultation</div>
 			<h1 class="editorial">Alertes de stock</h1>
 		</div>
+		<div class="page-head-actions">
+			<a class="btn-invio-mint" th:href="@{/bons-livraison/nouveau}">
+				<i class="bi bi-plus-lg"></i> Réapprovisionner (BL)
+			</a>
+		</div>
 	</div>
+
 	<div class="panel">
-		<table class="invio-table">
-			<thead>
-				<tr><th>Code</th><th>Désignation</th><th>Stock</th><th>Seuil</th><th>État</th></tr>
-			</thead>
-			<tbody>
-				<tr th:each="p : ${produits}">
-					<td class="mono" th:text="${p.code}">CODE</td>
-					<td th:text="${p.designation}">Désignation</td>
-					<td th:text="${stocks.get(p.id)}">0</td>
-					<td th:text="${p.seuilAlerte}">0</td>
-					<td>
-						<span class="badge-stock"
-						      th:classappend="${stocks.get(p.id) <= 0 ? 'rupture' : 'faible'}"
-						      th:text="${stocks.get(p.id) <= 0 ? 'Rupture' : 'Faible'}">Faible</span>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-		<div th:if="${produits.isEmpty()}" class="empty">Aucune alerte : tous les stocks sont normaux.</div>
+		<div class="table-wrap" th:if="${!produits.isEmpty()}">
+			<table class="invio-table">
+				<thead>
+					<tr>
+						<th>Produit</th>
+						<th>Catégorie</th>
+						<th>Stock</th>
+						<th>Seuil d'alerte</th>
+						<th>État</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="p : ${produits}"
+					    th:with="qte=${stocks.get(p.id)},
+					             isRupture=${qte <= 0},
+					             ratio=${p.seuilAlerte <= 0 ? 0 : (qte <= 0 ? 0 : (qte >= p.seuilAlerte ? 100 : (qte * 100) / p.seuilAlerte))}">
+						<td class="prod-cell">
+							<div class="p-name" th:text="${p.designation}">Désignation</div>
+							<div class="p-code" th:text="${p.code}">CODE</div>
+						</td>
+						<td th:text="${p.categorie.nom}">Catégorie</td>
+						<td>
+							<div class="stock-cell">
+								<span class="stock-cell-text" th:text="${qte + ' / ' + p.seuilAlerte + ' ' + p.unite.nom}">0 / 0</span>
+								<div class="stock-bar">
+									<span th:style="'width:' + ${ratio} + '%;background:' + (${isRupture} ? 'var(--invio-danger)' : 'var(--invio-warning)')"></span>
+								</div>
+							</div>
+						</td>
+						<td class="mono" th:text="${p.seuilAlerte + ' ' + p.unite.nom}">0</td>
+						<td>
+							<span class="badge-stock"
+							      th:classappend="${isRupture ? 'rupture' : 'faible'}"
+							      th:text="${isRupture ? 'Rupture' : 'Faible'}">Faible</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div th:if="${produits.isEmpty()}" class="empty">
+			<i class="bi bi-shield-check"></i>
+			Aucune alerte : tous les stocks sont au-dessus de leur seuil.
+		</div>
 	</div>
 </main>
 </div>

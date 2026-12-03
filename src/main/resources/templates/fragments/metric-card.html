@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<body>
+
+<a th:fragment="metric-card(value, label, sub, icon, color, href)"
+   class="metric-card"
+   th:href="${href}"
+   th:style="'--metric-color:' + ${color}">
+	<div class="metric-head">
+		<div class="m-icon"><i class="bi" th:classappend="${icon}"></i></div>
+		<div class="m-label" th:text="${label}">Label</div>
+	</div>
+	<div class="m-value" th:text="${value}">0</div>
+	<div class="m-sub" th:text="${sub}">sous-titre</div>
+	<svg class="metric-spark" viewBox="0 0 180 28" preserveAspectRatio="none" aria-hidden="true">
+		<defs>
+			<linearGradient th:id="'grad-' + ${icon}" x1="0" y1="0" x2="0" y2="1">
+				<stop offset="0%" th:attr="stop-color=${color}" stop-opacity="0.24"></stop>
+				<stop offset="100%" th:attr="stop-color=${color}" stop-opacity="0.0"></stop>
+			</linearGradient>
+		</defs>
+		<path d="M0 24 L36 20 L72 22 L108 13 L144 15 L180 5 L180 28 L0 28 Z"
+		      th:attr="fill='url(#grad-' + ${icon} + ')'"></path>
+		<path d="M0 24 L36 20 L72 22 L108 13 L144 15 L180 5"
+		      fill="none" th:attr="stroke=${color}" stroke-width="1.6" stroke-linecap="round"></path>
+	</svg>
+</a>
+
+</body>
+</html>

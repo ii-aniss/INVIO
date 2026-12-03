@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<head th:replace="~{layout/main :: head('INVIO — Tableau de bord')}"></head>
+<body>
+
+<div th:replace="~{layout/main :: main(~{::content}, 'dashboard')}">
+	<div th:fragment="content">
+
+		<!-- Editorial Forest-Teal Hero -->
+		<div th:replace="~{fragments/hero :: hero}"></div>
+
+		<!-- 5 KPI Metric Cards (Real Backend Counts) -->
+		<section class="metrics">
+			<div th:replace="~{fragments/metric-card :: metric-card(${produitsCount}, 'Produits', 'références actives', 'bi-box-seam', '#8FBFB0', @{/produits})}"></div>
+			<div th:replace="~{fragments/metric-card :: metric-card(${fournisseursCount}, 'Fournisseurs', 'partenaires actifs', 'bi-truck', '#6C98C8', @{/fournisseurs})}"></div>
+			<div th:replace="~{fragments/metric-card :: metric-card(${servicesCount}, 'Services', 'bénéficiaires', 'bi-building', '#9B85C9', @{/services})}"></div>
+			<div th:replace="~{fragments/metric-card :: metric-card(${blValides}, 'Livraisons', 'bons validés', 'bi-file-earmark-arrow-down', '#E0A84C', @{/bons-livraison})}"></div>
+			<div th:replace="~{fragments/metric-card :: metric-card(${bsValides}, 'Sorties', 'bons validés', 'bi-file-earmark-arrow-up', '#E06363', @{/bons-sortie})}"></div>
+		</section>
+
+		<!-- Middle Row: Category Breakdown + Pending Drafts -->
+		<div class="two-col">
+
+			<!-- Répartition par catégorie -->
+			<section class="panel"
+			         th:with="palette=${ {'#8FBFB0', '#6C98C8', '#E0A84C', '#E0866B', '#9B85C9', '#5CB874'} }">
+				<div class="panel-head">
+					<div>
+						<div class="panel-title">Répartition par catégorie</div>
+						<div class="panel-subtitle">Part de chaque catégorie dans le référentiel</div>
+					</div>
+					<a class="panel-link" th:href="@{/categories}">Gérer</a>
+				</div>
+
+				<div th:if="${categories.isEmpty()}" class="empty">
+					<i class="bi bi-tags"></i>
+					Aucune catégorie configurée.
+				</div>
+
+				<div th:if="${!categories.isEmpty()}">
+					<div class="cat-stacked-bar" th:if="${produitsCount > 0}">
+						<div class="cat-segment"
+						     th:each="c, stat : ${categories}"
+						     th:if="${c.value > 0}"
+						     th:with="color=${palette[stat.index % #arrays.length(palette)]}, pct=${(c.value * 100.0) / produitsCount}"
+						     th:style="'width:' + ${pct} + '%;background:' + ${color}"
+						     th:title="${c.key + ' : ' + c.value + ' produit(s)'}"></div>
+					</div>
+					<div class="cat-stacked-bar" th:if="${produitsCount == 0}">
+						<div class="cat-segment" style="width:100%;background:var(--invio-raised);"></div>
+					</div>
+
+					<ul class="cat-grid-legend">
+						<li th:each="c, stat : ${categories}"
+						    th:with="color=${palette[stat.index % #arrays.length(palette)]},
+						             pct=${produitsCount == 0 ? 0 : (c.value * 100) / produitsCount}">
+							<span class="cat-dot" th:style="'background:' + ${color}"></span>
+							<span class="cat-name" th:text="${c.key}">Catégorie</span>
+							<span class="cat-pct" th:text="${produitsCount == 0 ? c.value : pct + '%'}">0%</span>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- Bons à valider -->
+			<section class="panel">
+				<div class="panel-head">
+					<div>
+						<div class="panel-title">Bons à valider</div>
+						<div class="panel-subtitle">Brouillons en attente de validation</div>
+					</div>
+					<a class="panel-link" th:href="@{/bons-livraison}">Tout voir</a>
+				</div>
+
+				<div th:if="${draftBL.isEmpty() and draftBS.isEmpty()}" class="empty">
+					<i class="bi bi-check2-circle"></i>
+					Aucun brouillon en attente de validation.
+				</div>
+
+				<ul class="doc-list" th:if="${!draftBL.isEmpty() or !draftBS.isEmpty()}">
+					<li th:each="d : ${draftBL}">
+						<div class="doc-icon bl"><i class="bi bi-arrow-down"></i></div>
+						<div>
+							<a class="doc-ref text-decoration-none"
+							   th:href="@{/bons-livraison/{id}/modifier(id=${d.id})}"
+							   th:text="${d.reference}">BL-REF</a>
+							<div class="doc-meta">
+								<span th:text="${d.fournisseur?.nom} ?: 'Fournisseur'">Fournisseur</span>
+								· <span th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</span>
+							</div>
+						</div>
+						<div class="doc-actions">
+							<span class="pill brouillon">Brouillon</span>
+							<form th:action="@{/bons-livraison/{id}/valider(id=${d.id})}" method="post" class="m-0">
+								<button class="btn-mint-outline" type="submit">Valider</button>
+							</form>
+						</div>
+					</li>
+
+					<li th:each="d : ${draftBS}">
+						<div class="doc-icon bs"><i class="bi bi-arrow-up"></i></div>
+						<div>
+							<a class="doc-ref text-decoration-none"
+							   th:href="@{/bons-sortie/{id}/modifier(id=${d.id})}"
+							   th:text="${d.reference}">BS-REF</a>
+							<div class="doc-meta">
+								<span th:text="${d.serviceBeneficiaire?.nom} ?: 'Service'">Service</span>
+								· <span th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</span>
+							</div>
+						</div>
+						<div class="doc-actions">
+							<span class="pill brouillon">Brouillon</span>
+							<form th:action="@{/bons-sortie/{id}/valider(id=${d.id})}" method="post" class="m-0">
+								<button class="btn-mint-outline" type="submit">Valider</button>
+							</form>
+						</div>
+					</li>
+				</ul>
+			</section>
+		</div>
+
+		<!-- Bottom Row: Low Stock Alerts + Recent Movements -->
+		<div class="two-col-wide">
+
+			<!-- Alertes de stock faible -->
+			<section class="panel" id="lowStockPanel">
+				<div class="panel-head">
+					<div>
+						<div class="panel-title">Alertes de stock faible</div>
+						<div class="panel-subtitle">Stock inférieur ou égal au seuil d'alerte</div>
+					</div>
+					<div class="filter-tabs" role="tablist" aria-label="Filtrer les alertes">
+						<button type="button" class="filter-tab active" data-alert-filter="all">
+							Tous · <span th:text="${#lists.size(lowStock)}">0</span>
+						</button>
+						<button type="button" class="filter-tab" data-alert-filter="rupture">Rupture</button>
+						<button type="button" class="filter-tab" data-alert-filter="faible">Faible</button>
+					</div>
+				</div>
+
+				<div th:if="${lowStock.isEmpty()}" class="empty">
+					<i class="bi bi-shield-check"></i>
+					Tous les produits sont au-dessus de leur seuil d'alerte.
+				</div>
+
+				<div class="table-wrap" th:if="${!lowStock.isEmpty()}">
+					<table class="invio-table">
+						<thead>
+							<tr>
+								<th>Produit</th>
+								<th>Catégorie</th>
+								<th>Stock</th>
+								<th>État</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="p : ${lowStock}"
+							    th:with="qte=${stocks.get(p.id)},
+							             isRupture=${qte <= 0},
+							             ratio=${p.seuilAlerte <= 0 ? 0 : (qte <= 0 ? 0 : (qte >= p.seuilAlerte ? 100 : (qte * 100) / p.seuilAlerte))}"
+							    th:attr="data-alert-state=${isRupture ? 'rupture' : 'faible'}">
+								<td class="prod-cell">
+									<div class="p-name" th:text="${p.designation}">Produit</div>
+									<div class="p-code" th:text="${p.code}">CODE</div>
+								</td>
+								<td th:text="${p.categorie.nom}">Catégorie</td>
+								<td>
+									<div class="stock-cell">
+										<span class="stock-cell-text"
+										      th:text="${qte + ' / ' + p.seuilAlerte + ' ' + p.unite.nom}">0 / 10</span>
+										<div class="stock-bar">
+											<span th:style="'width:' + ${ratio} + '%;background:' + (${isRupture} ? 'var(--invio-danger)' : 'var(--invio-warning)')"></span>
+										</div>
+									</div>
+								</td>
+								<td>
+									<span class="pill"
+									      th:classappend="${isRupture} ? 'rupture' : 'faible'"
+									      th:text="${isRupture} ? 'Rupture' : 'Faible'">Faible</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<!-- Derniers mouvements -->
+			<section class="panel">
+				<div class="panel-head">
+					<div>
+						<div class="panel-title">Derniers mouvements</div>
+						<div class="panel-subtitle">Historique des flux validés</div>
+					</div>
+					<span class="stamp-badge">Validé</span>
+				</div>
+
+				<div th:if="${mouvements.isEmpty()}" class="empty">
+					<i class="bi bi-arrow-left-right"></i>
+					Aucun mouvement enregistré pour le moment.
+				</div>
+
+				<ul class="timeline" th:if="${!mouvements.isEmpty()}">
+					<li th:each="m : ${mouvements}">
+						<div class="tl-icon" th:classappend="${m.type.name() == 'ENTREE' ? 'entree' : 'sortie'}">
+							<i class="bi" th:classappend="${m.type.name() == 'ENTREE' ? 'bi-arrow-down' : 'bi-arrow-up'}"></i>
+						</div>
+						<div class="tl-body">
+							<div class="tl-title">
+								<span th:text="${m.type.name() == 'ENTREE' ? 'Entrée' : 'Sortie'}">Entrée</span>
+								· <span th:text="${m.produit.designation}">Produit</span>
+								<strong class="mono" th:text="' ×' + ${m.quantite}">×10</strong>
+							</div>
+							<div class="tl-meta">
+								<span class="mono" th:text="${m.document.reference}">REF</span>
+								<span th:if="${m.document.fournisseur != null}"
+								      th:text="' · ' + ${m.document.fournisseur.nom}"></span>
+								<span th:if="${m.document.serviceBeneficiaire != null}"
+								      th:text="' · ' + ${m.document.serviceBeneficiaire.nom}"></span>
+							</div>
+						</div>
+						<div class="tl-time" th:text="${#temporals.format(m.date, 'dd/MM HH:mm')}">dd/MM</div>
+					</li>
+				</ul>
+
+				<a class="panel-footer-link" th:href="@{/stock/mouvements}">
+					<span>Voir tout l'historique</span>
+					<i class="bi bi-arrow-right"></i>
+				</a>
+			</section>
+		</div>
+
+	</div>
+</div>
+
+</body>
+</html>

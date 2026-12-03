@@ -1,50 +1,90 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Produits</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Produits')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='produits'">
-<main class="content">
+<main>
 	<div class="page-head">
 		<div>
 			<div class="subtitle">Référentiels</div>
 			<h1 class="editorial">Produits</h1>
 		</div>
-		<a class="btn-invio" sec:authorize="hasRole('ADMIN')" th:href="@{/produits/nouveau}">
-			<i class="bi bi-plus-lg"></i> Nouveau produit
-		</a>
+		<div class="page-head-actions">
+			<a class="btn-invio-mint" sec:authorize="hasRole('ADMIN')" th:href="@{/produits/nouveau}">
+				<i class="bi bi-plus-lg"></i> Nouveau produit
+			</a>
+		</div>
 	</div>
+
 	<div class="panel">
-		<table class="invio-table">
-			<thead>
-				<tr><th>Code</th><th>Désignation</th><th>Catégorie</th><th>Unité</th>
-					<th>Stock</th><th>État</th><th sec:authorize="hasRole('ADMIN')">Actions</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr th:each="p : ${produits}">
-					<td class="mono" th:text="${p.code}">CODE</td>
-					<td th:text="${p.designation}">Désignation</td>
-					<td th:text="${p.categorie.nom}">Catégorie</td>
-					<td th:text="${p.unite.nom}">Unité</td>
-					<td th:text="${stocks.get(p.id)}">0</td>
-					<td>
-						<span class="badge-stock"
-						      th:classappend="${stocks.get(p.id) <= 0 ? 'rupture' : (stocks.get(p.id) <= p.seuilAlerte ? 'faible' : 'normal')}"
-						      th:text="${stocks.get(p.id) <= 0 ? 'Rupture' : (stocks.get(p.id) <= p.seuilAlerte ? 'Faible' : 'Normal')}">Normal</span>
-					</td>
-					<td sec:authorize="hasRole('ADMIN')">
-						<a class="panel-link" th:href="@{/produits/{id}/modifier(id=${p.id})}">Modifier</a>
-						<form th:action="@{/produits/{id}/supprimer(id=${p.id})}" method="post"
-						      style="display:inline;margin-left:10px;"
-						      onsubmit="return confirm('Supprimer ce produit ?');">
-							<button class="btn-danger" type="submit">Supprimer</button>
-						</form>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-		<div th:if="${produits.isEmpty()}" class="empty">Aucun produit enregistré.</div>
+		<div class="module-toolbar">
+			<form class="module-search-form" th:action="@{/produits}" method="get">
+				<input class="module-search-input" type="text" name="recherche" th:value="${recherche}"
+				       placeholder="Filtrer par code ou désignation...">
+				<button class="btn-outline" type="submit"><i class="bi bi-search"></i> Filtrer</button>
+				<a class="btn-ghost btn-sm" th:if="${recherche != null and !recherche.isBlank()}" th:href="@{/produits}">Réinitialiser</a>
+			</form>
+			<div class="panel-subtitle" th:text="${#lists.size(produits)} + ' référence(s)'">0 référence(s)</div>
+		</div>
+
+		<div class="table-wrap" th:if="${!produits.isEmpty()}">
+			<table class="invio-table">
+				<thead>
+					<tr>
+						<th>Produit</th>
+						<th>Catégorie</th>
+						<th>Unité</th>
+						<th>Prix unitaire</th>
+						<th>Stock</th>
+						<th>État</th>
+						<th sec:authorize="hasRole('ADMIN')">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="p : ${produits}"
+					    th:with="qte=${stocks.get(p.id)},
+					             isRupture=${qte <= 0},
+					             isFaible=${qte > 0 and qte <= p.seuilAlerte},
+					             ratio=${p.seuilAlerte <= 0 ? (qte > 0 ? 100 : 0) : (qte <= 0 ? 0 : (qte >= p.seuilAlerte * 2 ? 100 : (qte * 100) / (p.seuilAlerte * 2)))}">
+						<td class="prod-cell">
+							<div class="p-name" th:text="${p.designation}">Désignation</div>
+							<div class="p-code" th:text="${p.code}">CODE</div>
+						</td>
+						<td th:text="${p.categorie.nom}">Catégorie</td>
+						<td th:text="${p.unite.nom}">Unité</td>
+						<td class="mono" th:text="${#numbers.formatDecimal(p.prixUnitaire, 1, 2)} + ' DH'">0.00 DH</td>
+						<td>
+							<div class="stock-cell">
+								<span class="stock-cell-text" th:text="${qte + ' / ' + p.seuilAlerte}">0 / 0</span>
+								<div class="stock-bar">
+									<span th:style="'width:' + ${ratio} + '%;background:' + (${isRupture} ? 'var(--invio-danger)' : (${isFaible} ? 'var(--invio-warning)' : 'var(--invio-success)'))"></span>
+								</div>
+							</div>
+						</td>
+						<td>
+							<span class="badge-stock"
+							      th:classappend="${isRupture ? 'rupture' : (isFaible ? 'faible' : 'normal')}"
+							      th:text="${isRupture ? 'Rupture' : (isFaible ? 'Faible' : 'Normal')}">Normal</span>
+						</td>
+						<td sec:authorize="hasRole('ADMIN')">
+							<div class="table-actions">
+								<a class="btn-mint-outline" th:href="@{/produits/{id}/modifier(id=${p.id})}">Modifier</a>
+								<form th:action="@{/produits/{id}/supprimer(id=${p.id})}" method="post" class="m-0"
+								      onsubmit="return confirm('Supprimer ce produit ?');">
+									<button class="btn-danger" type="submit">Supprimer</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div th:if="${produits.isEmpty()}" class="empty">
+			<i class="bi bi-box-seam"></i>
+			Aucun produit enregistré.
+		</div>
 	</div>
 </main>
 </div>

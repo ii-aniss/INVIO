@@ -2,97 +2,39 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       lang="fr">
-<head>
+<head th:fragment="head(title)">
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title th:text="${title} ?: 'INVIO'">INVIO</title>
-	<link rel="stylesheet" th:href="@{/css/invio.css}">
+	<script>if(localStorage.getItem('invio-theme')==='light'){document.documentElement.classList.add('theme-light');}</script>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<link rel="stylesheet" th:href="@{/css/invio.css}">
 </head>
 <body>
 
-<div th:fragment="layout(content)" class="app-layout" th:with="active=${active}">
+<div th:fragment="layout(content)" class="app-layout dot-grid" th:with="active=${active}">
+	<div th:replace="~{fragments/sidebar :: sidebar(${active})}"></div>
 
-	<!-- Sidebar -->
-	<aside class="sidebar">
-		<div class="brand">
-			<img th:src="@{/images/invio-logo.png}" alt="INVIO"
-			     onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-			<div class="brand-placeholder" style="display:none;">INVIO</div>
-		</div>
-
-		<div class="nav-group">
-			<div class="nav-group-label">Référentiels</div>
-			<a class="nav-link" th:href="@{/fournisseurs}" th:classappend="${active == 'fournisseurs'} ? 'active'">
-				<i class="bi bi-truck"></i> Fournisseurs
-			</a>
-			<a class="nav-link" th:href="@{/produits}" th:classappend="${active == 'produits'} ? 'active'">
-				<i class="bi bi-box-seam"></i> Produits
-			</a>
-			<a class="nav-link" th:href="@{/categories}" th:classappend="${active == 'categories'} ? 'active'">
-				<i class="bi bi-tags"></i> Catégories
-			</a>
-			<a class="nav-link" th:href="@{/unites}" th:classappend="${active == 'unites'} ? 'active'">
-				<i class="bi bi-rulers"></i> Unités
-			</a>
-			<a class="nav-link" th:href="@{/services}" th:classappend="${active == 'services'} ? 'active'">
-				<i class="bi bi-building"></i> Services bénéficiaires
-			</a>
-		</div>
-
-		<div class="nav-group">
-			<div class="nav-group-label">Mouvements</div>
-			<a class="nav-link" th:href="@{/bons-livraison}" th:classappend="${active == 'bl'} ? 'active'">
-				<i class="bi bi-box-arrow-in-down"></i> Bons de livraison
-			</a>
-			<a class="nav-link" th:href="@{/bons-sortie}" th:classappend="${active == 'bs'} ? 'active'">
-				<i class="bi bi-box-arrow-up"></i> Bons de sortie
-			</a>
-		</div>
-
-		<div class="nav-group">
-			<div class="nav-group-label">Stock</div>
-			<a class="nav-link" th:href="@{/stock}" th:classappend="${active == 'stock'} ? 'active'">
-				<i class="bi bi-clipboard-data"></i> État du stock
-			</a>
-			<a class="nav-link" th:href="@{/stock/mouvements}" th:classappend="${active == 'mouvements'} ? 'active'">
-				<i class="bi bi-arrow-left-right"></i> Mouvements
-			</a>
-			<a class="nav-link" th:href="@{/stock/alertes}" th:classappend="${active == 'alertes'} ? 'active'">
-				<i class="bi bi-exclamation-triangle"></i> Alertes stock
-			</a>
-		</div>
-	</aside>
-
-	<!-- Main -->
 	<div class="main-area">
-		<header class="topbar">
-			<div class="search-box">
-				<i class="bi bi-search"></i>
-				<input type="text" id="globalSearch" placeholder="Rechercher un produit, un fournisseur… (Ctrl+K)">
-			</div>
-			<div class="topbar-actions">
-				<a class="icon-btn" th:href="@{/stock/alertes}" title="Alertes stock">
-					<i class="bi bi-bell"></i>
-					<span class="alert-dot" th:if="${alertesCount != null and alertesCount > 0}"></span>
-				</a>
-				<form th:action="@{/logout}" method="post" style="margin:0;">
-					<button class="icon-btn" type="submit" title="Déconnexion">
-						<i class="bi bi-box-arrow-right"></i>
-					</button>
-				</form>
-			</div>
-		</header>
+		<div th:replace="~{fragments/topbar :: topbar}"></div>
 
 		<main class="content">
-			<div th:if="${succes}" class="flash succes" th:text="${succes}"></div>
-			<div th:if="${erreur}" class="flash erreur" th:text="${erreur}"></div>
+			<div th:if="${succes}" class="flash succes">
+				<i class="bi bi-check-circle-fill"></i>
+				<span th:text="${succes}"></span>
+			</div>
+			<div th:if="${erreur}" class="flash erreur">
+				<i class="bi bi-exclamation-octagon-fill"></i>
+				<span th:text="${erreur}"></span>
+			</div>
 
 			<div th:replace="${content}"></div>
 		</main>
 	</div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/invio.js}"></script>
 </body>
 </html>

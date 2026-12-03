@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Tableau de bord</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO - Tableau de bord')}"></head>
 <body>
 
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='dashboard'">
@@ -10,7 +10,7 @@
 	<!-- Hero -->
 	<section class="hero">
 		<div>
-			<div class="greeting">Bonjour 👋</div>
+			<div class="greeting">Bonjour �Y'<</div>
 			<div class="date" th:text="${today}">date</div>
 			<div class="tagline">Chaque entrée, chaque sortie, sous contrôle.</div>
 			<div class="hero-actions">
@@ -74,7 +74,7 @@
 			</div>
 			<table class="invio-table" th:if="${!lowStock.isEmpty()}">
 				<thead>
-					<tr><th>Produit</th><th>Stock</th><th>Seuil</th><th>État</th></tr>
+					<tr><th>Produit</th><th>Stock</th><th>Seuil</th><th>�?tat</th></tr>
 				</thead>
 				<tbody>
 					<tr th:each="p : ${lowStock}">
@@ -106,7 +106,7 @@
 					<div class="tl-body">
 						<div class="tl-title">
 							<span th:text="${m.type.name() == 'ENTREE' ? '+' : '-'}"></span><span th:text="${m.quantite}">0</span>
-							— <span class="mono" th:text="${m.produit.code}">CODE</span>
+							- <span class="mono" th:text="${m.produit.code}">CODE</span>
 						</div>
 						<div class="tl-meta">
 							<span class="mono" th:text="${m.document.reference}">REF</span>

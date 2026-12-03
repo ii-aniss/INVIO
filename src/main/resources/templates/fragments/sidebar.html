@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<body>
+
+<aside th:fragment="sidebar(active)" class="sidebar" id="sidebar">
+
+	<div class="brand">
+		<a th:href="@{/}" title="INVIO — Tableau de bord">
+			<img class="logo-dark" th:src="@{/images/invio-logo.png}" alt="INVIO"
+			     onerror="this.style.display='none';">
+			<img class="logo-light" th:src="@{/images/logo for light mode.png}" alt="INVIO"
+			     onerror="this.style.display='none';">
+		</a>
+	</div>
+
+	<div class="nav-group">
+		<a class="nav-link" th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'">
+			<i class="bi bi-grid-1x2"></i>
+			<span>Tableau de bord</span>
+		</a>
+	</div>
+
+	<div class="nav-group">
+		<div class="nav-group-label">Référentiels</div>
+		<a class="nav-link" th:href="@{/fournisseurs}" th:classappend="${active == 'fournisseurs'} ? 'active'">
+			<i class="bi bi-truck"></i>
+			<span>Fournisseurs</span>
+		</a>
+		<a class="nav-link" th:href="@{/produits}" th:classappend="${active == 'produits'} ? 'active'">
+			<i class="bi bi-box-seam"></i>
+			<span>Produits</span>
+		</a>
+		<a class="nav-link" th:href="@{/categories}" th:classappend="${active == 'categories'} ? 'active'">
+			<i class="bi bi-tags"></i>
+			<span>Catégories</span>
+		</a>
+		<a class="nav-link" th:href="@{/unites}" th:classappend="${active == 'unites'} ? 'active'">
+			<i class="bi bi-rulers"></i>
+			<span>Unités</span>
+		</a>
+		<a class="nav-link" th:href="@{/services}" th:classappend="${active == 'services'} ? 'active'">
+			<i class="bi bi-building"></i>
+			<span>Services</span>
+		</a>
+	</div>
+
+	<div class="nav-group">
+		<div class="nav-group-label">Mouvements</div>
+		<a class="nav-link" th:href="@{/bons-livraison}" th:classappend="${active == 'bl'} ? 'active'">
+			<i class="bi bi-file-earmark-arrow-down"></i>
+			<span>Bons de livraison</span>
+		</a>
+		<a class="nav-link" th:href="@{/bons-sortie}" th:classappend="${active == 'bs'} ? 'active'">
+			<i class="bi bi-file-earmark-arrow-up"></i>
+			<span>Bons de sortie</span>
+		</a>
+	</div>
+
+	<div class="nav-group">
+		<div class="nav-group-label">Stock</div>
+		<a class="nav-link" th:href="@{/stock}" th:classappend="${active == 'stock'} ? 'active'">
+			<i class="bi bi-layers"></i>
+			<span>État du stock</span>
+		</a>
+		<a class="nav-link" th:href="@{/stock/mouvements}" th:classappend="${active == 'mouvements'} ? 'active'">
+			<i class="bi bi-arrow-left-right"></i>
+			<span>Mouvements</span>
+		</a>
+		<a class="nav-link" th:href="@{/stock/alertes}" th:classappend="${active == 'alertes'} ? 'active'">
+			<i class="bi bi-exclamation-triangle"></i>
+			<span>Alertes</span>
+			<span class="nav-badge danger"
+			      th:if="${alertesCount != null and alertesCount > 0}"
+			      th:text="${alertesCount}">0</span>
+		</a>
+	</div>
+
+	<div class="profile-chip" sec:authorize="isAuthenticated()">
+		<div class="profile-avatar"
+		     th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, #strings.length(#authentication.name) >= 2 ? 2 : 1))}">
+			AD
+		</div>
+		<div class="profile-meta">
+			<div class="profile-name" th:text="${#authentication.name}">admin</div>
+			<div class="profile-role">
+				<span sec:authorize="hasRole('ADMIN')">Administrateur</span>
+				<span sec:authorize="!hasRole('ADMIN')">Consultant</span>
+			</div>
+		</div>
+	</div>
+</aside>
+
+</body>
+</html>

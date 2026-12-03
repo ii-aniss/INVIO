@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Service</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Service')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='services'">
-<main class="content">
+<main>
 	<div class="page-head">
 		<div>
 			<div class="subtitle">Référentiels</div>
@@ -32,7 +32,7 @@
 					<input type="text" id="localisation" th:field="*{localisation}">
 				</div>
 			</div>
-			<button class="btn-invio" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
 		</form>
 	</div>
 </main>

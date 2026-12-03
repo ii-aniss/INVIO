@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+	/* Core surfaces */
+	--invio-bg: #0A0B0A;
+	--invio-sidebar: #101211;
+	--invio-surface: #151716;
+	--invio-raised: #1D201E;
+	--invio-elevated: #232724;
+
+	/* Brand Forest-Teal & Sage Mint */
+	--invio-teal: #1A3C34;
+	--invio-teal-deep: #122B25;
+	--invio-teal-soft: rgba(26, 60, 52, 0.55);
+	--invio-mint: #8FBFB0;
+	--invio-mint-bright: #A5D2C4;
+	--invio-mint-dim: rgba(143, 191, 176, 0.14);
+
+	/* Borders & Ink */
+	--invio-border: #242725;
+	--invio-border-strong: #323734;
+	--invio-text: #F4F4EF;
+	--invio-text-soft: #C7C9C2;
+	--invio-muted: #868B87;
+
+	/* Semantic Status */
+	--invio-danger: #E06363;
+	--invio-danger-bg: rgba(224, 99, 99, 0.14);
+	--invio-warning: #E0A84C;
+	--invio-warning-bg: rgba(224, 168, 76, 0.14);
+	--invio-success: #5CB874;
+	--invio-success-bg: rgba(92, 184, 116, 0.14);
+	--invio-info: #6C98C8;
+	--invio-info-bg: rgba(108, 152, 200, 0.14);
+	--invio-violet: #9B85C9;
+
+	/* Typography & Radii */
+	--invio-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+	--invio-font-serif: 'DM Serif Display', Georgia, serif;
+	--invio-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+	--invio-radius: 14px;
+	--invio-radius-sm: 10px;
+	--invio-radius-lg: 18px;
+	--invio-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+	--invio-sidebar-width: 264px;
+}
+
+.theme-light {
+	--invio-bg: #F3F3EE;
+	--invio-sidebar: #FFFFFF;
+	--invio-surface: #FFFFFF;
+	--invio-raised: #ECECE5;
+	--invio-elevated: #E3E4DC;
+	--invio-border: #DDDCD3;
+	--invio-border-strong: #C9C8BD;
+	--invio-text: #161816;
+	--invio-text-soft: #3D413E;
+	--invio-muted: #6C706C;
+	--invio-teal-soft: rgba(26, 60, 52, 0.10);
+	--invio-shadow: 0 10px 24px rgba(18, 30, 26, 0.06);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: var(--invio-font-sans);
+	background-color: var(--invio-bg);
+	color: var(--invio-text);
+	min-height: 100vh;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	line-height: 1.5;
+}
+
+h1, h2, h3, h4,
+.editorial {
+	font-family: var(--invio-font-serif);
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	color: var(--invio-text);
+	margin: 0;
+}
+
+.mono {
+	font-family: var(--invio-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.dot-grid {
+	background-image: radial-gradient(rgba(143, 191, 176, 0.07) 1px, transparent 1px);
+	background-size: 20px 20px;
+}
+
+.theme-light .dot-grid {
+	background-image: radial-gradient(rgba(26, 60, 52, 0.08) 1px, transparent 1px);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+::-webkit-scrollbar-thumb {
+	background: var(--invio-border-strong);
+	border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: var(--invio-muted);
+}

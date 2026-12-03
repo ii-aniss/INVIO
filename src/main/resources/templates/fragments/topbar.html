@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<body>
+
+<header th:fragment="topbar" class="topbar">
+	<button class="icon-btn menu-btn" id="menuBtn" type="button" title="Menu" aria-label="Ouvrir le menu">
+		<i class="bi bi-list"></i>
+	</button>
+
+	<form class="search-box" th:action="@{/produits}" method="get">
+		<i class="bi bi-search"></i>
+		<input type="text" id="globalSearch" name="recherche" th:value="${recherche}"
+		       placeholder="Rechercher un produit, un code...">
+		<span class="search-kbd">Ctrl K</span>
+	</form>
+
+	<div class="topbar-actions">
+		<button class="icon-btn" id="themeToggle" type="button" title="Changer de thème" aria-label="Changer de thème">
+			<i class="bi bi-moon"></i>
+		</button>
+		<a class="icon-btn" th:href="@{/stock/alertes}" title="Alertes de stock" aria-label="Alertes de stock">
+			<i class="bi bi-bell"></i>
+			<span class="alert-dot" th:if="${alertesCount != null and alertesCount > 0}"></span>
+		</a>
+		<form th:action="@{/logout}" method="post" class="m-0">
+			<button class="btn-outline" type="submit">
+				<i class="bi bi-box-arrow-right"></i>
+				<span>Déconnexion</span>
+			</button>
+		</form>
+	</div>
+</header>
+
+</body>
+</html>

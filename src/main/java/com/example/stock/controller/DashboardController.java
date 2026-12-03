@@ -76,6 +76,6 @@ public class DashboardController {
 		model.addAttribute("today", LocalDate.now().format(
 				DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE)));
 
-		return "dashboard";
+		return "dashboard/index";
 	}
 }

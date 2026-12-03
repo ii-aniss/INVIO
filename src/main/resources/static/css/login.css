@@ -1,0 +1,232 @@
+/* ============================================================
+   INVIO — Split-Screen Login Page
+   ============================================================ */
+
+.login-split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	min-height: 100vh;
+}
+
+.login-left {
+	position: relative;
+	background: linear-gradient(155deg, #1B4239 0%, #15332C 60%, #102722 100%);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 56px 68px;
+	overflow: hidden;
+}
+
+.login-left::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background-image: radial-gradient(rgba(143, 191, 176, 0.13) 1px, transparent 1px);
+	background-size: 20px 20px;
+	pointer-events: none;
+}
+
+.login-left-inner {
+	position: relative;
+	z-index: 2;
+	max-width: 440px;
+}
+
+.login-brand {
+	margin-bottom: 30px;
+}
+
+.login-brand img {
+	max-width: 164px;
+	max-height: 146px;
+	object-fit: contain;
+	mix-blend-mode: lighten;
+	display: block;
+}
+
+.login-left .tagline {
+	font-family: var(--invio-font-serif);
+	font-size: 38px;
+	line-height: 1.12;
+	color: #F6F7F2;
+	margin-bottom: 34px;
+}
+
+.login-features {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.login-feature {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.login-feature-icon {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	background: rgba(12, 31, 26, 0.55);
+	border: 1px solid rgba(143, 191, 176, 0.24);
+	color: var(--invio-mint);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px;
+	flex: 0 0 36px;
+}
+
+.login-feature-title {
+	font-size: 14px;
+	font-weight: 700;
+	color: #F4F4EF;
+	margin-bottom: 2px;
+}
+
+.login-feature-desc {
+	font-size: 12.5px;
+	color: rgba(244, 244, 239, 0.68);
+	line-height: 1.4;
+}
+
+/* ---------- Right Panel ---------- */
+.login-right {
+	background: var(--invio-bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 48px 56px;
+}
+
+.login-box {
+	width: 100%;
+	max-width: 390px;
+}
+
+.login-eyebrow {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: var(--invio-mint);
+	margin-bottom: 8px;
+}
+
+.login-box h1 {
+	font-size: 38px;
+	line-height: 1.1;
+	margin-bottom: 8px;
+}
+
+.login-sub {
+	color: var(--invio-muted);
+	margin-bottom: 26px;
+	font-size: 13.5px;
+}
+
+.login-field-label {
+	display: block;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--invio-text-soft);
+	margin-bottom: 7px;
+}
+
+.input-icon {
+	position: relative;
+}
+
+.input-icon > i {
+	position: absolute;
+	left: 14px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--invio-muted);
+	font-size: 15px;
+	pointer-events: none;
+}
+
+.input-icon input {
+	width: 100%;
+	background: var(--invio-surface);
+	border: 1px solid var(--invio-border);
+	border-radius: var(--invio-radius-sm);
+	padding: 11px 40px 11px 40px;
+	color: var(--invio-text);
+	font-family: var(--invio-font-sans);
+	font-size: 14px;
+	outline: none;
+	transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.input-icon input:focus {
+	border-color: var(--invio-mint);
+	box-shadow: 0 0 0 3px rgba(143, 191, 176, 0.12);
+}
+
+.pwd-toggle {
+	position: absolute;
+	right: 10px;
+	top: 50%;
+	transform: translateY(-50%);
+	background: transparent;
+	border: none;
+	color: var(--invio-muted);
+	cursor: pointer;
+	padding: 4px 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.pwd-toggle:hover {
+	color: var(--invio-text);
+}
+
+.login-remember {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--invio-text-soft);
+	margin: 2px 0 22px;
+	cursor: pointer;
+}
+
+.login-remember input[type="checkbox"] {
+	width: 15px;
+	height: 15px;
+	accent-color: var(--invio-mint);
+	cursor: pointer;
+}
+
+.login-submit {
+	width: 100%;
+	padding: 12px 18px;
+	font-size: 14.5px;
+}
+
+.login-secure {
+	margin-top: 20px;
+	font-size: 12px;
+	color: var(--invio-muted);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+}
+
+@media (max-width: 860px) {
+	.login-split {
+		grid-template-columns: 1fr;
+	}
+	.login-left {
+		display: none;
+	}
+	.login-right {
+		padding: 36px 24px;
+	}
+}

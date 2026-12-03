@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
-<head><meta charset="UTF-8"><title>INVIO — Fournisseur</title></head>
+<head th:replace="~{fragments/layout :: head('INVIO — Fournisseur')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='fournisseurs'">
-<main class="content">
-
+<main>
 	<div class="page-head">
 		<div>
 			<div class="subtitle">Référentiels</div>
@@ -38,11 +37,13 @@
 				<label for="adresse">Adresse</label>
 				<input type="text" id="adresse" th:field="*{adresse}">
 			</div>
-			<div th:if="${#fields.hasErrors('*')}" class="flash erreur" th:errors="*{nom}"></div>
-			<button class="btn-invio" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+			<div th:if="${#fields.hasErrors('*')}" class="flash erreur">
+				<i class="bi bi-exclamation-octagon-fill"></i>
+				<span th:errors="*{all}">Erreur de saisie</span>
+			</div>
+			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
 		</form>
 	</div>
-
 </main>
 </div>
 </body>

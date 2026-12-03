@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<body>
+
+<section th:fragment="hero" class="hero"
+         th:with="alertsCount=${#lists.size(lowStock)},
+                  draftsCount=${#lists.size(draftBL) + #lists.size(draftBS)},
+                  healthPct=${produitsCount == 0 ? 100 : ((produitsCount - #lists.size(lowStock)) * 100) / produitsCount}">
+
+	<img class="hero-watermark" th:src="@{/images/invio-logo.png}" alt="" aria-hidden="true">
+
+	<div class="hero-main">
+		<div class="hero-date" th:text="${#strings.capitalize(today)}">Jeudi 3 décembre 2026</div>
+		<h1 class="hero-greeting">
+			Bonjour, <span th:text="${#authentication.name}">admin</span>
+		</h1>
+		<p class="hero-summary">
+			<span th:if="${alertsCount == 0 and draftsCount == 0}">
+				Aucune alerte critique ni bon en attente. Le stock général reste sous contrôle.
+			</span>
+			<span th:unless="${alertsCount == 0 and draftsCount == 0}">
+				<strong th:text="${alertsCount}">0</strong> produit(s) sous le seuil d'alerte et
+				<strong th:text="${draftsCount}">0</strong> bon(s) en attente de validation.
+			</span>
+		</p>
+		<div class="hero-actions">
+			<a class="btn-invio" th:href="@{/bons-livraison/nouveau}">
+				<i class="bi bi-plus-lg"></i> Bon de livraison
+			</a>
+			<a class="btn-ghost" th:href="@{/bons-sortie/nouveau}">
+				Nouveau bon de sortie
+			</a>
+		</div>
+	</div>
+
+	<div class="hero-panel">
+		<div class="health-ring" th:attr="data-percent=${healthPct}" title="Part des produits au-dessus du seuil d'alerte">
+			<svg viewBox="0 0 78 78">
+				<circle class="health-ring-bg" cx="39" cy="39" r="32"></circle>
+				<circle class="health-ring-fg" cx="39" cy="39" r="32"
+				        stroke-dasharray="201.06"
+				        th:attr="stroke-dashoffset=${201.06 - (201.06 * healthPct / 100.0)}"></circle>
+			</svg>
+			<div class="health-ring-label" th:text="${healthPct} + '%'">100%</div>
+		</div>
+
+		<div class="hero-stats">
+			<div class="hero-stat-item">
+				<span class="hero-stat-num" th:text="${alertsCount}">0</span>
+				<span class="hero-stat-label">alertes de stock</span>
+			</div>
+			<div class="hero-stat-item">
+				<span class="hero-stat-num" th:text="${draftsCount}">0</span>
+				<span class="hero-stat-label">bons à valider</span>
+			</div>
+		</div>
+	</div>
+</section>
+
+</body>
+</html>
