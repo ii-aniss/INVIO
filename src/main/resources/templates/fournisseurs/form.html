@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — Fournisseur</title></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='fournisseurs'">
+<main class="content">
+
+	<div class="page-head">
+		<div>
+			<div class="subtitle">Référentiels</div>
+			<h1 class="editorial" th:text="${fournisseur.id == null} ? 'Nouveau fournisseur' : 'Modifier le fournisseur'">Fournisseur</h1>
+		</div>
+		<a class="btn-ghost" th:href="@{/fournisseurs}"><i class="bi bi-arrow-left"></i> Retour</a>
+	</div>
+
+	<div class="form-card">
+		<form th:action="${fournisseur.id == null} ? @{/fournisseurs} : @{/fournisseurs/{id}/modifier(id=${fournisseur.id})}"
+		      th:object="${fournisseur}" method="post">
+			<div class="form-group">
+				<label for="nom">Nom *</label>
+				<input type="text" id="nom" th:field="*{nom}" required>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
+					<label for="contact">Contact</label>
+					<input type="text" id="contact" th:field="*{contact}">
+				</div>
+				<div class="form-group">
+					<label for="telephone">Téléphone</label>
+					<input type="text" id="telephone" th:field="*{telephone}">
+				</div>
+			</div>
+			<div class="form-group">
+				<label for="email">Email</label>
+				<input type="email" id="email" th:field="*{email}">
+			</div>
+			<div class="form-group">
+				<label for="adresse">Adresse</label>
+				<input type="text" id="adresse" th:field="*{adresse}">
+			</div>
+			<div th:if="${#fields.hasErrors('*')}" class="flash erreur" th:errors="*{nom}"></div>
+			<button class="btn-invio" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+		</form>
+	</div>
+
+</main>
+</div>
+</body>
+</html>

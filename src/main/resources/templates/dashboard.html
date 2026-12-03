@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — Tableau de bord</title></head>
+<body>
+
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='dashboard'">
+
+<main class="content">
+
+	<!-- Hero -->
+	<section class="hero">
+		<div>
+			<div class="greeting">Bonjour 👋</div>
+			<div class="date" th:text="${today}">date</div>
+			<div class="tagline">Chaque entrée, chaque sortie, sous contrôle.</div>
+			<div class="hero-actions">
+				<a class="btn-invio" th:href="@{/bons-livraison/nouveau}">
+					<i class="bi bi-plus-lg"></i> Nouveau bon de livraison
+				</a>
+				<a class="btn-ghost" th:href="@{/bons-sortie/nouveau}">
+					<i class="bi bi-box-arrow-up"></i> Nouveau bon de sortie
+				</a>
+			</div>
+		</div>
+		<div class="hero-summary">
+			<div class="sum-item">
+				<div class="sum-value" th:text="${produitsCount}">0</div>
+				<div class="sum-label">Produits</div>
+			</div>
+			<div class="sum-item">
+				<div class="sum-value" th:text="${lowStock.size()}">0</div>
+				<div class="sum-label">Alertes</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Metrics -->
+	<section class="metrics">
+		<div class="metric-card">
+			<div class="m-icon"><i class="bi bi-box-seam"></i></div>
+			<div class="m-value" th:text="${produitsCount}">0</div>
+			<div class="m-label">Produits</div>
+		</div>
+		<div class="metric-card">
+			<div class="m-icon"><i class="bi bi-truck"></i></div>
+			<div class="m-value" th:text="${fournisseursCount}">0</div>
+			<div class="m-label">Fournisseurs</div>
+		</div>
+		<div class="metric-card">
+			<div class="m-icon"><i class="bi bi-building"></i></div>
+			<div class="m-value" th:text="${servicesCount}">0</div>
+			<div class="m-label">Services bénéficiaires</div>
+		</div>
+		<div class="metric-card">
+			<div class="m-icon"><i class="bi bi-box-arrow-in-down"></i></div>
+			<div class="m-value" th:text="${blValides}">0</div>
+			<div class="m-label">Livraisons validées</div>
+		</div>
+		<div class="metric-card">
+			<div class="m-icon"><i class="bi bi-box-arrow-up"></i></div>
+			<div class="m-value" th:text="${bsValides}">0</div>
+			<div class="m-label">Sorties validées</div>
+		</div>
+	</section>
+
+	<!-- Two columns -->
+	<div class="two-col">
+
+		<!-- Low stock -->
+		<section class="panel">
+			<div class="panel-head">
+				<div class="panel-title">Stock faible</div>
+				<a class="panel-link" th:href="@{/stock/alertes}">Tout voir</a>
+			</div>
+			<table class="invio-table" th:if="${!lowStock.isEmpty()}">
+				<thead>
+					<tr><th>Produit</th><th>Stock</th><th>Seuil</th><th>État</th></tr>
+				</thead>
+				<tbody>
+					<tr th:each="p : ${lowStock}">
+						<td class="mono" th:text="${p.code}">CODE</td>
+						<td th:text="${stocks.get(p.id)}">0</td>
+						<td th:text="${p.seuilAlerte}">0</td>
+						<td>
+							<span class="badge-stock"
+							      th:classappend="${stocks.get(p.id) <= 0 ? 'rupture' : 'faible'}"
+							      th:text="${stocks.get(p.id) <= 0 ? 'Rupture' : 'Faible'}">Faible</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<div th:if="${lowStock.isEmpty()}" class="empty">Aucun produit en stock faible.</div>
+		</section>
+
+		<!-- Recent movements -->
+		<section class="panel">
+			<div class="panel-head">
+				<div class="panel-title">Mouvements récents</div>
+				<a class="panel-link" th:href="@{/stock/mouvements}">Tout voir</a>
+			</div>
+			<ul class="timeline" th:if="${!mouvements.isEmpty()}">
+				<li th:each="m : ${mouvements}">
+					<div class="tl-icon" th:classappend="${m.type.name() == 'ENTREE' ? 'entree' : 'sortie'}">
+						<i class="bi" th:classappend="${m.type.name() == 'ENTREE' ? 'bi-box-arrow-in-down' : 'bi-box-arrow-up'}"></i>
+					</div>
+					<div class="tl-body">
+						<div class="tl-title">
+							<span th:text="${m.type.name() == 'ENTREE' ? '+' : '-'}"></span><span th:text="${m.quantite}">0</span>
+							— <span class="mono" th:text="${m.produit.code}">CODE</span>
+						</div>
+						<div class="tl-meta">
+							<span class="mono" th:text="${m.document.reference}">REF</span>
+							· <span th:text="${#temporals.format(m.date, 'dd/MM HH:mm')}">date</span>
+						</div>
+					</div>
+				</li>
+			</ul>
+			<div th:if="${mouvements.isEmpty()}" class="empty">Aucun mouvement enregistré.</div>
+		</section>
+	</div>
+
+	<!-- Drafts + categories -->
+	<div class="two-col">
+
+		<!-- Drafts awaiting validation -->
+		<section class="panel">
+			<div class="panel-head">
+				<div class="panel-title">Brouillons à valider</div>
+			</div>
+			<div th:if="${draftBL.isEmpty() and draftBS.isEmpty()}" class="empty">
+				Aucun document en attente de validation.
+			</div>
+			<table class="invio-table" th:if="${!draftBL.isEmpty() or !draftBS.isEmpty()}">
+				<thead>
+					<tr><th>Référence</th><th>Type</th><th>Date</th></tr>
+				</thead>
+				<tbody>
+					<tr th:each="d : ${draftBL}">
+						<td class="mono" th:text="${d.reference}">REF</td>
+						<td>Livraison</td>
+						<td th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</td>
+					</tr>
+					<tr th:each="d : ${draftBS}">
+						<td class="mono" th:text="${d.reference}">REF</td>
+						<td>Sortie</td>
+						<td th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</td>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+
+		<!-- Categories -->
+		<section class="panel">
+			<div class="panel-head">
+				<div class="panel-title">Catégories</div>
+			</div>
+			<ul class="cat-list" th:if="${!categories.isEmpty()}">
+				<li th:each="c : ${categories}">
+					<span th:text="${c.key}">Catégorie</span>
+					<span class="cat-count" th:text="${c.value} + ' produit(s)'">0 produit(s)</span>
+				</li>
+			</ul>
+			<div th:if="${categories.isEmpty()}" class="empty">Aucune catégorie.</div>
+		</section>
+	</div>
+
+</main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>INVIO — Connexion</title>
+	<link rel="stylesheet" th:href="@{/css/invio.css}">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+<div class="login-wrap">
+	<div class="login-card">
+		<div class="brand">
+			<img th:src="@{/images/invio-logo.png}" alt="INVIO"
+			     onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+			<div class="brand-placeholder" style="display:none;">INVIO</div>
+		</div>
+		<div class="tagline">Gestion de stock</div>
+
+		<div th:if="${param.error}" class="flash erreur">Identifiants incorrects.</div>
+		<div th:if="${param.logout}" class="flash succes">Vous êtes déconnecté.</div>
+
+		<form th:action="@{/login}" method="post">
+			<div class="form-group">
+				<label for="username">Nom d'utilisateur</label>
+				<input type="text" id="username" name="username" required autofocus>
+			</div>
+			<div class="form-group">
+				<label for="password">Mot de passe</label>
+				<input type="password" id="password" name="password" required>
+			</div>
+			<button class="btn-invio" type="submit" style="width:100%;justify-content:center;">
+				<i class="bi bi-box-arrow-in-right"></i> Se connecter
+			</button>
+		</form>
+	</div>
+</div>
+
+</body>
+</html>

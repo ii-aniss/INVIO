@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — Bons de sortie</title></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='bs'">
+<main class="content">
+	<div class="page-head">
+		<div>
+			<div class="subtitle">Mouvements</div>
+			<h1 class="editorial">Bons de sortie</h1>
+		</div>
+		<a class="btn-invio" th:href="@{/bons-sortie/nouveau}">
+			<i class="bi bi-plus-lg"></i> Nouveau bon de sortie
+		</a>
+	</div>
+	<div class="panel">
+		<table class="invio-table">
+			<thead>
+				<tr><th>Référence</th><th>Service</th><th>Date</th><th>Statut</th><th>Actions</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="d : ${documents}">
+					<td class="mono" th:text="${d.reference}">REF</td>
+					<td th:text="${d.serviceBeneficiaire?.nom} ?: '-'">-</td>
+					<td th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</td>
+					<td><span class="badge-statut" th:text="${d.statut.name()}"
+					          th:classappend="${d.statut.name()}">BROUILLON</span></td>
+					<td>
+						<a class="panel-link" th:if="${d.statut.name() == 'BROUILLON'}"
+						   th:href="@{/bons-sortie/{id}/modifier(id=${d.id})}">Modifier</a>
+						<form th:if="${d.statut.name() == 'BROUILLON'}"
+						      th:action="@{/bons-sortie/{id}/valider(id=${d.id})}" method="post"
+						      style="display:inline;margin-left:8px;">
+							<button class="btn-invio" type="submit" style="padding:5px 10px;font-size:12px;">Valider</button>
+						</form>
+						<form th:if="${d.statut.name() == 'BROUILLON'}"
+						      th:action="@{/bons-sortie/{id}/annuler(id=${d.id})}" method="post"
+						      style="display:inline;margin-left:6px;">
+							<button class="btn-danger" type="submit" style="padding:5px 10px;">Annuler</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<div th:if="${documents.isEmpty()}" class="empty">Aucun bon de sortie.</div>
+	</div>
+</main>
+</div>
+</body>
+</html>

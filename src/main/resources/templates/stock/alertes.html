@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — Alertes stock</title></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='alertes'">
+<main class="content">
+	<div class="page-head">
+		<div>
+			<div class="subtitle">Stock</div>
+			<h1 class="editorial">Alertes de stock</h1>
+		</div>
+	</div>
+	<div class="panel">
+		<table class="invio-table">
+			<thead>
+				<tr><th>Code</th><th>Désignation</th><th>Stock</th><th>Seuil</th><th>État</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="p : ${produits}">
+					<td class="mono" th:text="${p.code}">CODE</td>
+					<td th:text="${p.designation}">Désignation</td>
+					<td th:text="${stocks.get(p.id)}">0</td>
+					<td th:text="${p.seuilAlerte}">0</td>
+					<td>
+						<span class="badge-stock"
+						      th:classappend="${stocks.get(p.id) <= 0 ? 'rupture' : 'faible'}"
+						      th:text="${stocks.get(p.id) <= 0 ? 'Rupture' : 'Faible'}">Faible</span>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<div th:if="${produits.isEmpty()}" class="empty">Aucune alerte : tous les stocks sont normaux.</div>
+	</div>
+</main>
+</div>
+</body>
+</html>

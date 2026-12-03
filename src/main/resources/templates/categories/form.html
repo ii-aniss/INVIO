@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — Catégorie</title></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='categories'">
+<main class="content">
+	<div class="page-head">
+		<div>
+			<div class="subtitle">Référentiels</div>
+			<h1 class="editorial" th:text="${categorie.id == null} ? 'Nouvelle catégorie' : 'Modifier la catégorie'">Catégorie</h1>
+		</div>
+		<a class="btn-ghost" th:href="@{/categories}"><i class="bi bi-arrow-left"></i> Retour</a>
+	</div>
+	<div class="form-card">
+		<form th:action="${categorie.id == null} ? @{/categories} : @{/categories/{id}/modifier(id=${categorie.id})}"
+		      th:object="${categorie}" method="post">
+			<div class="form-group">
+				<label for="nom">Nom *</label>
+				<input type="text" id="nom" th:field="*{nom}" required>
+			</div>
+			<button class="btn-invio" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+		</form>
+	</div>
+</main>
+</div>
+</body>
+</html>

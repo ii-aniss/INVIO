@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — Mouvements</title></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='mouvements'">
+<main class="content">
+	<div class="page-head">
+		<div>
+			<div class="subtitle">Stock</div>
+			<h1 class="editorial">Mouvements de stock</h1>
+		</div>
+	</div>
+	<div class="panel">
+		<table class="invio-table">
+			<thead>
+				<tr><th>Date</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Document</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="m : ${mouvements}">
+					<td th:text="${#temporals.format(m.date, 'dd/MM/yyyy HH:mm')}">date</td>
+					<td>
+						<span class="badge-stock"
+						      th:classappend="${m.type.name() == 'ENTREE' ? 'normal' : 'rupture'}"
+						      th:text="${m.type.name() == 'ENTREE' ? 'Entrée' : 'Sortie'}">Entrée</span>
+					</td>
+					<td><span class="mono" th:text="${m.produit.code}">CODE</span>
+						— <span th:text="${m.produit.designation}">Désignation</span></td>
+					<td th:text="${m.type.name() == 'ENTREE' ? '+' : '-'} + ${m.quantite}">0</td>
+					<td class="mono" th:text="${m.document.reference}">REF</td>
+				</tr>
+			</tbody>
+		</table>
+		<div th:if="${mouvements.isEmpty()}" class="empty">Aucun mouvement enregistré.</div>
+	</div>
+</main>
+</div>
+</body>
+</html>

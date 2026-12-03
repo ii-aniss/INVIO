@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — Produit</title></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='produits'">
+<main class="content">
+	<div class="page-head">
+		<div>
+			<div class="subtitle">Référentiels</div>
+			<h1 class="editorial" th:text="${produit.id == null} ? 'Nouveau produit' : 'Modifier le produit'">Produit</h1>
+		</div>
+		<a class="btn-ghost" th:href="@{/produits}"><i class="bi bi-arrow-left"></i> Retour</a>
+	</div>
+	<div class="form-card">
+		<form th:action="${produit.id == null} ? @{/produits} : @{/produits/{id}/modifier(id=${produit.id})}"
+		      th:object="${produit}" method="post">
+			<div class="form-row">
+				<div class="form-group">
+					<label for="code">Code *</label>
+					<input type="text" id="code" th:field="*{code}" required>
+				</div>
+				<div class="form-group">
+					<label for="designation">Désignation *</label>
+					<input type="text" id="designation" th:field="*{designation}" required>
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
+					<label for="categorieId">Catégorie *</label>
+					<select id="categorieId" name="categorieId" required>
+						<option th:each="c : ${categories}" th:value="${c.id}"
+						        th:text="${c.nom}" th:selected="${c.id == produit.categorie?.id}">Catégorie</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="uniteId">Unité *</label>
+					<select id="uniteId" name="uniteId" required>
+						<option th:each="u : ${unites}" th:value="${u.id}"
+						        th:text="${u.nom}" th:selected="${u.id == produit.unite?.id}">Unité</option>
+					</select>
+				</div>
+			</div>
+			<div class="form-group">
+				<label for="fournisseurId">Fournisseur</label>
+				<select id="fournisseurId" name="fournisseurId">
+					<option value="">— Aucun —</option>
+					<option th:each="f : ${fournisseurs}" th:value="${f.id}"
+					        th:text="${f.nom}" th:selected="${f.id == produit.fournisseur?.id}">Fournisseur</option>
+				</select>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
+					<label for="prixUnitaire">Prix unitaire</label>
+					<input type="number" step="0.01" min="0" id="prixUnitaire" th:field="*{prixUnitaire}">
+				</div>
+				<div class="form-group">
+					<label for="seuilAlerte">Seuil d'alerte</label>
+					<input type="number" min="0" id="seuilAlerte" th:field="*{seuilAlerte}">
+				</div>
+			</div>
+			<button class="btn-invio" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+		</form>
+	</div>
+</main>
+</div>
+</body>
+</html>

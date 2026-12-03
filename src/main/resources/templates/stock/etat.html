@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>INVIO — État du stock</title></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='stock'">
+<main class="content">
+	<div class="page-head">
+		<div>
+			<div class="subtitle">Stock</div>
+			<h1 class="editorial">État du stock</h1>
+		</div>
+	</div>
+	<div class="panel">
+		<table class="invio-table">
+			<thead>
+				<tr><th>Code</th><th>Désignation</th><th>Catégorie</th><th>Stock</th><th>Seuil</th><th>État</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="p : ${produits}">
+					<td class="mono" th:text="${p.code}">CODE</td>
+					<td th:text="${p.designation}">Désignation</td>
+					<td th:text="${p.categorie.nom}">Catégorie</td>
+					<td th:text="${stocks.get(p.id)}">0</td>
+					<td th:text="${p.seuilAlerte}">0</td>
+					<td>
+						<span class="badge-stock"
+						      th:classappend="${stocks.get(p.id) <= 0 ? 'rupture' : (stocks.get(p.id) <= p.seuilAlerte ? 'faible' : 'normal')}"
+						      th:text="${stocks.get(p.id) <= 0 ? 'Rupture' : (stocks.get(p.id) <= p.seuilAlerte ? 'Faible' : 'Normal')}">Normal</span>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<div th:if="${produits.isEmpty()}" class="empty">Aucun produit.</div>
+	</div>
+</main>
+</div>
+</body>
+</html>
