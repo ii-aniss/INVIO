@@ -6,7 +6,7 @@ import com.example.stock.domain.LigneDocument;
 import com.example.stock.domain.Mouvement;
 import com.example.stock.domain.Produit;
 import com.example.stock.domain.ServiceBeneficiaire;
-import com.example.stock.domain.StatutDocument;
+import com.example.stock.domain.StatutDocumentLegacy;
 import com.example.stock.domain.TypeDocument;
 import com.example.stock.domain.TypeMouvement;
 import com.example.stock.repository.DocumentRepository;
@@ -47,7 +47,7 @@ public class DocumentService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<Document> lister(TypeDocument type, StatutDocument statut) {
+	public List<Document> lister(TypeDocument type, StatutDocumentLegacy statut) {
 		if (type != null && statut != null) {
 			return documentRepository.findByTypeAndStatutOrderByDateDescReferenceDesc(type, statut);
 		}
@@ -101,7 +101,7 @@ public class DocumentService {
 	public Document modifier(Long id, Long fournisseurId, Long serviceId, LocalDate date,
 			String commentaire, List<LigneSaisie> lignes) {
 		Document doc = parId(id);
-		if (doc.getStatut() != StatutDocument.BROUILLON) {
+		if (doc.getStatut() != StatutDocumentLegacy.BROUILLON) {
 			throw new MetierException("Seuls les documents en brouillon peuvent être modifiés.");
 		}
 		if (lignes == null || lignes.isEmpty()) {
@@ -136,7 +136,7 @@ public class DocumentService {
 	@Transactional
 	public Document valider(Long id) {
 		Document doc = parId(id);
-		if (doc.getStatut() != StatutDocument.BROUILLON) {
+		if (doc.getStatut() != StatutDocumentLegacy.BROUILLON) {
 			throw new MetierException("Seul un document en brouillon peut être validé.");
 		}
 		if (doc.getLignes().isEmpty()) {
@@ -160,26 +160,26 @@ public class DocumentService {
 			}
 			stockService.enregistrerMouvement(produit, typeMouvement, ligne.getQuantite(), doc);
 		}
-		doc.setStatut(StatutDocument.VALIDE);
+		doc.setStatut(StatutDocumentLegacy.VALIDE);
 		return documentRepository.save(doc);
 	}
 
 	@Transactional
 	public Document annuler(Long id) {
 		Document doc = parId(id);
-		if (doc.getStatut() == StatutDocument.VALIDE) {
+		if (doc.getStatut() == StatutDocumentLegacy.VALIDE) {
 			throw new MetierException("Un document validé ne peut pas être annulé.");
 		}
-		if (doc.getStatut() == StatutDocument.ANNULE) {
+		if (doc.getStatut() == StatutDocumentLegacy.ANNULE) {
 			throw new MetierException("Ce document est déjà annulé.");
 		}
-		doc.setStatut(StatutDocument.ANNULE);
+		doc.setStatut(StatutDocumentLegacy.ANNULE);
 		return documentRepository.save(doc);
 	}
 
 	@Transactional(readOnly = true)
 	public long compterValides(TypeDocument type) {
-		return documentRepository.countByTypeAndStatut(type, StatutDocument.VALIDE);
+		return documentRepository.countByTypeAndStatut(type, StatutDocumentLegacy.VALIDE);
 	}
 
 	private void ajouterLigne(Document doc, Long produitId, Integer quantite) {

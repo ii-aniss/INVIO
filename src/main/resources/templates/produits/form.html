@@ -2,9 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Produit')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='produits'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'produits')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#7FB5A8;">
 		<div>
 			<div class="subtitle">Référentiels</div>
 			<h1 class="editorial" th:text="${produit.id == null} ? 'Nouveau produit' : 'Modifier le produit'">Produit</h1>
@@ -28,15 +28,17 @@
 				<div class="form-group">
 					<label for="categorieId">Catégorie *</label>
 					<select id="categorieId" name="categorieId" required>
+						<option value="">— Sélectionner —</option>
 						<option th:each="c : ${categories}" th:value="${c.id}"
-						        th:text="${c.nom}" th:selected="${c.id == produit.categorie?.id}">Catégorie</option>
+						        th:text="${c.nom}" th:selected="${c.id == categorieId}">Catégorie</option>
 					</select>
 				</div>
 				<div class="form-group">
 					<label for="uniteId">Unité *</label>
 					<select id="uniteId" name="uniteId" required>
+						<option value="">— Sélectionner —</option>
 						<option th:each="u : ${unites}" th:value="${u.id}"
-						        th:text="${u.nom}" th:selected="${u.id == produit.unite?.id}">Unité</option>
+						        th:text="${u.nom}" th:selected="${u.id == uniteId}">Unité</option>
 					</select>
 				</div>
 			</div>
@@ -57,6 +59,10 @@
 					<label for="seuilAlerte">Seuil d'alerte</label>
 					<input type="number" min="0" id="seuilAlerte" th:field="*{seuilAlerte}">
 				</div>
+			</div>
+			<div th:if="${#fields.hasErrors('*')}" class="flash erreur">
+				<i class="bi bi-exclamation-octagon-fill"></i>
+				<span th:errors="*{all}">Erreur de saisie</span>
 			</div>
 			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
 		</form>

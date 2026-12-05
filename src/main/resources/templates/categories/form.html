@@ -2,9 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Catégorie')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='categories'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'categories')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#E0A84C;">
 		<div>
 			<div class="subtitle">Référentiels</div>
 			<h1 class="editorial" th:text="${categorie.id == null} ? 'Nouvelle catégorie' : 'Modifier la catégorie'">Catégorie</h1>
@@ -17,6 +17,10 @@
 			<div class="form-group">
 				<label for="nom">Nom *</label>
 				<input type="text" id="nom" th:field="*{nom}" required>
+			</div>
+			<div th:if="${#fields.hasErrors('*')}" class="flash erreur">
+				<i class="bi bi-exclamation-octagon-fill"></i>
+				<span th:errors="*{all}">Erreur de saisie</span>
 			</div>
 			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
 		</form>

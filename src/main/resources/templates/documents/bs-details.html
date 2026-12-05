@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('INVIO — Détail du bon de sortie')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'bs')}">
+<main th:attr="data-document-status=${document.statut.name()}">
+	<div class="page-head" style="--page-accent:#DF9A7E;">
+		<div>
+			<div class="subtitle">Mouvements · Sorties · Détail</div>
+			<h1 class="editorial" th:text="${document.reference}">BS-REF</h1>
+		</div>
+		<div class="page-head-actions">
+			<button type="button" class="btn-outline" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+			<a class="btn-ghost" th:href="@{/bons-sortie}"><i class="bi bi-arrow-left"></i> Retour</a>
+		</div>
+	</div>
+
+	<div class="panel ledger-panel" data-stamp="Bon de sortie">
+		<div class="panel-head">
+			<div>
+				<div class="panel-title">Informations du document</div>
+				<div class="panel-subtitle">Affectation au service bénéficiaire</div>
+			</div>
+			<span class="stamp-pill"
+			      th:classappend="${document.statut.name() == 'VALIDÉ' ? 'VALIDE' : (document.statut.name() == 'ANNULÉ' ? 'ANNULE' : 'BROUILLON')}"
+			      th:text="${document.statut.name() == 'BROUILLON' ? 'Brouillon' : (document.statut.name() == 'VALIDÉ' ? 'Validé' : 'Annulé')}">Brouillon</span>
+		</div>
+		<div class="table-wrap">
+			<table class="invio-table">
+				<tbody>
+					<tr><th>Référence</th><td th:text="${document.reference}">BS-REF</td></tr>
+					<tr><th>Service bénéficiaire</th><td th:text="${document.serviceBeneficiaire.nom}">Service</td></tr>
+					<tr><th>Date</th><td class="mono" th:text="${#temporals.format(document.date, 'dd/MM/yyyy')}">date</td></tr>
+					<tr><th>Commentaire</th><td th:text="${document.commentaire != null and !document.commentaire.isBlank() ? document.commentaire : '—'}">—</td></tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div class="panel ledger-panel" style="margin-top:20px;" data-stamp="Lignes · Sorties">
+		<div class="panel-head">
+			<div>
+				<div class="panel-title">Lignes du bon</div>
+				<div class="panel-subtitle" th:text="${#lists.size(document.lignes)} + ' ligne(s)'">0 ligne(s)</div>
+			</div>
+		</div>
+		<div class="table-wrap">
+			<table class="invio-table">
+				<thead><tr><th>Produit</th><th>Quantité</th><th>Unité</th></tr></thead>
+				<tbody>
+					<tr th:each="ligne : ${document.lignes}">
+						<td class="prod-cell"><div class="p-name" th:text="${ligne.produit.designation}">Produit</div><div class="p-code" th:text="${ligne.produit.code}">CODE</div></td>
+						<td class="mono" th:text="${ligne.quantite}">1</td>
+						<td th:text="${ligne.produit.unite?.nom} ?: '—'">—</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div class="page-head-actions" style="margin-top:20px;" th:if="${document.statut.name() == 'BROUILLON'}">
+		<a class="btn-mint-outline" th:href="@{/bons-sortie/{id}/modifier(id=${document.id})}"><i class="bi bi-pencil"></i> Modifier</a>
+		<form th:action="@{/bons-sortie/{id}/valider(id=${document.id})}" method="post" class="m-0">
+			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Valider</button>
+		</form>
+		<form th:action="@{/bons-sortie/{id}/annuler(id=${document.id})}" method="post" class="m-0"
+		      onsubmit="return confirm('Annuler ce bon de sortie ?');">
+			<button class="btn-danger" type="submit"><i class="bi bi-x-lg"></i> Annuler</button>
+		</form>
+	</div>
+	<div class="panel-subtitle" style="margin-top:20px;" th:if="${document.statut.name() != 'BROUILLON'}">Document verrouillé : aucune action de modification ou de validation n'est disponible.</div>
+</main>
+</div>
+</body>
+</html>

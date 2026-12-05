@@ -2,9 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Fournisseur')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='fournisseurs'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'fournisseurs')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#6C98C8;">
 		<div>
 			<div class="subtitle">Référentiels</div>
 			<h1 class="editorial" th:text="${fournisseur.id == null} ? 'Nouveau fournisseur' : 'Modifier le fournisseur'">Fournisseur</h1>

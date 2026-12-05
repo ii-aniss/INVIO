@@ -4,63 +4,82 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>INVIO — Connexion</title>
+	<link rel="icon" type="image/png" th:href="@{/images/logo for dark mode.png}">
+	<link rel="icon" type="image/png" media="(prefers-color-scheme: light)" th:href="@{/images/logo for light mode.png}">
 	<script>if(localStorage.getItem('invio-theme')==='light'){document.documentElement.classList.add('theme-light');}</script>
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-	<link rel="stylesheet" th:href="@{/css/invio.css}">
+	<link rel="stylesheet" th:href="@{/css/invio.css(v=9)}">
 </head>
 <body>
 
 <div class="login-split">
 
-	<!-- Left: Forest-Teal Editorial Showcase -->
+	<!-- Left: Forest-Teal Editorial Brand Showcase -->
 	<section class="login-left">
+		<img class="login-watermark" th:src="@{/images/logo for dark mode.png}" alt="" aria-hidden="true">
+
 		<div class="login-left-inner">
-			<div class="login-brand">
-				<img th:src="@{/images/invio-logo.png}" alt="INVIO"
+			<div class="login-edition">Maison INVIO · Registre &amp; Flux</div>
+
+			<div class="login-crest">
+				<img class="logo-dark" th:src="@{/images/logo for dark mode.png}" alt="INVIO"
+				     onerror="this.style.display='none';">
+				<img class="logo-light" th:src="@{/images/logo for light mode.png}" alt="INVIO"
 				     onerror="this.style.display='none';">
 			</div>
 
 			<h2 class="tagline">
 				Chaque entrée,<br>
 				chaque sortie,<br>
-				sous contrôle.
+				<em>orchestrée avec justesse.</em>
 			</h2>
+
+			<p class="login-manifesto">
+				Pensé comme un grand livre contemporain : vos réceptions, affectations et seuils critiques réunis sous un même regard.
+			</p>
 
 			<div class="login-features">
 				<div class="login-feature">
 					<div class="login-feature-icon"><i class="bi bi-file-earmark-check"></i></div>
 					<div>
-						<div class="login-feature-title">Bons traçables</div>
-						<div class="login-feature-desc">Chaque mouvement est lié à son document d'origine.</div>
+						<div class="login-feature-title">Traçabilité intégrale</div>
+						<div class="login-feature-desc">Aucun mouvement sans origine : chaque écriture reste liée à son bon validé.</div>
 					</div>
 				</div>
 
 				<div class="login-feature">
 					<div class="login-feature-icon"><i class="bi bi-layers"></i></div>
 					<div>
-						<div class="login-feature-title">Alertes de stock</div>
-						<div class="login-feature-desc">Soyez prévenu dès qu'un produit passe sous son seuil.</div>
+						<div class="login-feature-title">Vigie des seuils</div>
+						<div class="login-feature-desc">Anticipez la rupture avant qu'elle n'arrive grâce aux alertes sur chaque référence.</div>
 					</div>
 				</div>
 
 				<div class="login-feature">
 					<div class="login-feature-icon"><i class="bi bi-shield-check"></i></div>
 					<div>
-						<div class="login-feature-title">Accès par rôle</div>
-						<div class="login-feature-desc">ADMIN gère et valide, USER consulte.</div>
+						<div class="login-feature-title">Gouvernance par rôle</div>
+						<div class="login-feature-desc">ADMIN orchestre et valide les bons ; USER consulte l'état du stock en toute sérénité.</div>
 					</div>
 				</div>
 			</div>
+
+			<div class="login-colophon">INVIO · Édition Gestion de Stock · Contrôle &amp; Pérennité</div>
 		</div>
 	</section>
 
-	<!-- Right: Obsidian Auth Form -->
-	<section class="login-right">
+	<!-- Right: Theme-Aware Auth Panel -->
+	<section class="login-right dot-grid">
+		<button class="icon-btn login-theme-btn" id="themeToggle" type="button"
+		        title="Changer de thème" aria-label="Changer de thème">
+			<i class="bi bi-moon"></i>
+		</button>
+
 		<div class="login-box">
-			<div class="login-eyebrow">Bienvenue</div>
+			<div class="login-eyebrow">Espace opérateur</div>
 			<h1>Connexion</h1>
-			<div class="login-sub">Accédez à votre espace de gestion de stock.</div>
+			<div class="login-sub">Ouvrez votre registre et reprenez la main sur vos mouvements.</div>
 
 			<div th:if="${param.error}" class="flash erreur">
 				<i class="bi bi-exclamation-circle-fill"></i>
@@ -100,7 +119,7 @@
 				</label>
 
 				<button class="btn-invio-mint login-submit" type="submit">
-					<span>Se connecter</span>
+					<span>Accéder à INVIO</span>
 					<i class="bi bi-arrow-right"></i>
 				</button>
 			</form>
@@ -114,6 +133,6 @@
 
 </div>
 
-<script th:src="@{/js/invio.js}"></script>
+<script th:src="@{/js/invio.js(v=9)}"></script>
 </body>
 </html>

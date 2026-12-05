@@ -7,10 +7,11 @@
 
 	<div class="brand">
 		<a th:href="@{/}" title="INVIO — Tableau de bord">
-			<img class="logo-dark" th:src="@{/images/invio-logo.png}" alt="INVIO"
+			<img class="logo-dark" th:src="@{/images/logo for dark mode.png}" alt="INVIO"
 			     onerror="this.style.display='none';">
 			<img class="logo-light" th:src="@{/images/logo for light mode.png}" alt="INVIO"
 			     onerror="this.style.display='none';">
+			<span class="brand-name">INVIO</span>
 		</a>
 	</div>
 
@@ -21,7 +22,7 @@
 		</a>
 	</div>
 
-	<div class="nav-group">
+	<div class="nav-group" sec:authorize="hasRole('ADMIN')">
 		<div class="nav-group-label">Référentiels</div>
 		<a class="nav-link" th:href="@{/fournisseurs}" th:classappend="${active == 'fournisseurs'} ? 'active'">
 			<i class="bi bi-truck"></i>
@@ -45,7 +46,7 @@
 		</a>
 	</div>
 
-	<div class="nav-group">
+	<div class="nav-group" sec:authorize="hasRole('ADMIN')">
 		<div class="nav-group-label">Mouvements</div>
 		<a class="nav-link" th:href="@{/bons-livraison}" th:classappend="${active == 'bl'} ? 'active'">
 			<i class="bi bi-file-earmark-arrow-down"></i>

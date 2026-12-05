@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<head th:replace="~{fragments/layout :: head('INVIO — Détail fournisseur')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'fournisseurs')}">
+<main>
+	<div class="page-head" style="--page-accent:#6C98C8;">
+		<div>
+			<div class="subtitle">Référentiels · Partenaires</div>
+			<h1 class="editorial" th:text="${fournisseur.nom}">Fournisseur</h1>
+		</div>
+		<div class="page-head-actions">
+			<a class="btn-ghost" th:href="@{/fournisseurs}"><i class="bi bi-arrow-left"></i> Retour</a>
+			<a class="btn-mint-outline" sec:authorize="hasRole('ADMIN')"
+			   th:href="@{/fournisseurs/{id}/modifier(id=${fournisseur.id})}">Modifier</a>
+		</div>
+	</div>
+
+	<div class="form-card">
+		<div class="form-group">
+			<label>Nom</label>
+			<p th:text="${fournisseur.nom}">—</p>
+		</div>
+		<div class="form-row">
+			<div class="form-group">
+				<label>Contact</label>
+				<p th:text="${fournisseur.contact} ?: '—'">—</p>
+			</div>
+			<div class="form-group">
+				<label>Téléphone</label>
+				<p th:text="${fournisseur.telephone} ?: '—'">—</p>
+			</div>
+		</div>
+		<div class="form-group">
+			<label>Email</label>
+			<p th:text="${fournisseur.email} ?: '—'">—</p>
+		</div>
+		<div class="form-group">
+			<label>Adresse</label>
+			<p th:text="${fournisseur.adresse} ?: '—'">—</p>
+		</div>
+	</div>
+</main>
+</div>
+</body>
+</html>

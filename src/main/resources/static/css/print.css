@@ -1,0 +1,428 @@
+/* ============================================================
+   INVIO — White-Paper Print Ledger
+   Dark-mode surfaces are reset to clean paper when printing.
+   ============================================================ */
+
+.print-header {
+	display: none;
+}
+
+@media print {
+	@page {
+		size: A4 portrait;
+		margin: 12mm 12mm 14mm;
+
+		/* Empty author margin boxes suppress Chrome/Edge/Safari's default
+		   URL, date, title and page-number header/footer. Older engines
+		   still require the user to untick "Headers and footers". */
+		@top-left { content: ""; }
+		@top-center { content: ""; }
+		@top-right { content: ""; }
+		@bottom-left { content: ""; }
+		@bottom-center { content: ""; }
+		@bottom-right { content: ""; }
+	}
+
+	html,
+	body {
+		background: #FFFFFF !important;
+		background-image: none !important;
+		color: #111827 !important;
+		font-size: 10.5pt;
+		-webkit-print-color-adjust: economy;
+		print-color-adjust: economy;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-shadow: none !important;
+		text-shadow: none !important;
+		backdrop-filter: none !important;
+		-webkit-backdrop-filter: none !important;
+		animation: none !important;
+		transition: none !important;
+	}
+
+	/* Colours are intentional only on the tiny ledger gauges & status marks */
+	.threshold-svg,
+	.health-ring svg,
+	.cat-segment,
+	.stamp-pill,
+	.badge-stock,
+	.pill,
+	.ledger-code,
+	.stat-tile-icon {
+		-webkit-print-color-adjust: exact !important;
+		print-color-adjust: exact !important;
+	}
+
+	html::before,
+	html::after,
+	body::before,
+	body::after,
+	.app-layout::before,
+	.app-layout::after,
+	.main-area::before,
+	.main-area::after,
+	.content::before,
+	.content::after,
+	.page-head::before,
+	.page-head::after,
+	.panel::after,
+	.ledger-panel::after,
+	.hero::before,
+	.hero::after,
+	.hero-watermark,
+	.metric-card::before,
+	.metric-card::after {
+		content: none !important;
+		display: none !important;
+		background: none !important;
+	}
+
+	/* ---------- Paper surfaces: force white, dark ink, thin borders ---------- */
+	html,
+	body,
+	.app-layout,
+	.app-shell,
+	.main-area,
+	.content,
+	.content-wrapper,
+	main,
+	.card,
+	.panel,
+	.form-card,
+	.table-wrap,
+	.table-responsive,
+	.table-responsive-sm,
+	table,
+	thead,
+	tbody,
+	tfoot,
+	tr,
+	th,
+	td,
+	.metric-card,
+	.stat-tile,
+	.hero,
+	.hero-panel,
+	.doc-list li,
+	.timeline li {
+		background: #FFFFFF !important;
+		background-image: none !important;
+		color: #111827 !important;
+		border-color: #CBD5E1 !important;
+	}
+
+	/* ---------- Hide navigation chrome & non-printable controls ---------- */
+	.sidebar,
+	.topbar,
+	.menu-btn,
+	.search-box,
+	.sidebar-overlay,
+	.no-print,
+	.no-print-col,
+	.page-head-actions,
+	.module-toolbar,
+	.filter-tabs,
+	.filter-empty-note,
+	.flow-schematic,
+	.stats-row,
+	.hero-actions,
+	.panel-footer-link,
+	.metric-arrow,
+	.table-actions,
+	.flash,
+	button,
+	form button[type="submit"],
+	.btn,
+	.btn-invio,
+	.btn-invio-mint,
+	.btn-ghost,
+	.btn-outline,
+	.btn-mint-outline,
+	.btn-danger,
+	.btn-validate-pill {
+		display: none !important;
+	}
+
+	/* ---------- Layout ---------- */
+	.app-layout {
+		display: block !important;
+		min-height: 0 !important;
+	}
+
+	.main-area {
+		margin-left: 0 !important;
+		width: 100% !important;
+		min-height: 0 !important;
+	}
+
+	.content {
+		padding: 0 !important;
+		max-width: none !important;
+		width: 100% !important;
+		margin: 0 !important;
+	}
+
+	main {
+		padding: 0 !important;
+		margin: 0 !important;
+	}
+
+	a {
+		color: #111827 !important;
+		text-decoration: none !important;
+	}
+
+	img {
+		max-width: 100%;
+	}
+
+	/* ---------- Print masthead ---------- */
+	.print-header {
+		display: flex !important;
+		align-items: center;
+		justify-content: space-between;
+		padding-bottom: 10px;
+		margin-bottom: 16px;
+		border-bottom: 1.5px solid #1A3C34 !important;
+	}
+
+	.print-brand {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.print-brand img {
+		height: 40px;
+		width: auto;
+	}
+
+	.print-brand-name {
+		font-family: var(--invio-font-serif, Georgia, serif);
+		font-size: 18pt;
+		color: #1A3C34 !important;
+		line-height: 1;
+	}
+
+	.print-brand-sub {
+		font-family: var(--invio-font-mono, ui-monospace, monospace);
+		font-size: 7.5pt;
+		letter-spacing: 1.2px;
+		text-transform: uppercase;
+		color: #475569 !important;
+		margin-top: 3px;
+	}
+
+	.print-meta {
+		text-align: right;
+		font-family: var(--invio-font-mono, ui-monospace, monospace);
+		font-size: 8pt;
+		color: #475569 !important;
+	}
+
+	/* ---------- Page heading ---------- */
+	.page-head {
+		margin-bottom: 12px !important;
+		padding-bottom: 8px !important;
+		border-bottom: 1px solid #CBD5E1 !important;
+	}
+
+	.page-head .subtitle {
+		color: #1A3C34 !important;
+	}
+
+	.page-head h1.editorial {
+		color: #111827 !important;
+		font-size: 18pt !important;
+	}
+
+	/* ---------- Cards & panels ---------- */
+	.panel,
+	.form-card,
+	.metric-card,
+	.stat-tile {
+		background: #FFFFFF !important;
+		border: 1px solid #D1D5DB !important;
+		box-shadow: none !important;
+		padding: 12px !important;
+		overflow: visible !important;
+	}
+
+	.form-card {
+		max-width: none !important;
+		break-inside: avoid;
+	}
+
+	/* ---------- Tables: crisp white ledger ---------- */
+	.table-wrap,
+	.table-responsive,
+	.table-responsive-sm {
+		overflow: visible !important;
+	}
+
+	table.invio-table,
+	table {
+		width: 100% !important;
+		border-collapse: collapse !important;
+		border: none !important;
+	}
+
+	table.invio-table thead,
+	table thead {
+		display: table-header-group !important;
+	}
+
+	table.invio-table tbody,
+	table tbody {
+		display: table-row-group !important;
+	}
+
+	table.invio-table tr,
+	table tr {
+		break-inside: avoid !important;
+		page-break-inside: avoid !important;
+	}
+
+	.invio-table th,
+	table th {
+		background: #F8FAFC !important;
+		color: #1E293B !important;
+		border-bottom: 1.2px solid #94A3B8 !important;
+		padding: 7px 8px !important;
+		font-size: 9pt !important;
+		text-align: left !important;
+		white-space: nowrap !important;
+	}
+
+	.invio-table td,
+	table td {
+		background: #FFFFFF !important;
+		color: #111827 !important;
+		border-bottom: 1px solid #E2E8F0 !important;
+		padding: 7px 8px !important;
+		vertical-align: middle !important;
+	}
+
+	.invio-table .num,
+	.invio-table td.mono {
+		text-align: right !important;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.invio-table .actions-col {
+		display: none !important;
+	}
+
+	.invio-table tbody tr:last-child td,
+	table tbody tr:last-child td {
+		border-bottom: 1px solid #E2E8F0 !important;
+	}
+
+	.prod-cell .p-name,
+	.stock-cell-text {
+		color: #111827 !important;
+	}
+
+	.prod-cell .p-code,
+	.panel-subtitle {
+		color: #475569 !important;
+	}
+
+	.ledger-code {
+		background: #F8FAFC !important;
+		border: 1px solid #CBD5E1 !important;
+		color: #1E293B !important;
+	}
+
+	/* ---------- Status marks: ink on paper ---------- */
+	.stamp-pill,
+	.stamp-badge,
+	.pill,
+	.badge-stock,
+	.badge-statut {
+		background: #FFFFFF !important;
+		border: 1px solid #64748B !important;
+		color: #1E293B !important;
+		box-shadow: none !important;
+		text-shadow: none !important;
+		transform: none !important;
+	}
+
+	/* ---------- Hero / spotlight ---------- */
+	.hero {
+		background: #FFFFFF !important;
+		border: 1px solid #D1D5DB !important;
+		box-shadow: none !important;
+	}
+
+	.hero-panel {
+		background: #F8FAFC !important;
+		border: 1px solid #D1D5DB !important;
+		box-shadow: none !important;
+	}
+
+	.hero-greeting,
+	.hero-stat-num,
+	.health-ring-label {
+		color: #111827 !important;
+	}
+
+	.hero-date,
+	.hero-summary,
+	.hero-stat-label {
+		color: #475569 !important;
+	}
+
+	.health-ring-bg {
+		stroke: #E2E8F0 !important;
+	}
+
+	.health-ring-fg {
+		stroke: #1A3C34 !important;
+	}
+
+	.metric-card .m-value {
+		color: #111827 !important;
+	}
+
+	.metric-card .m-label {
+		color: #1A3C34 !important;
+	}
+
+	.metric-card .m-sub {
+		color: #475569 !important;
+	}
+
+
+	.doc-list li,
+	.timeline li {
+		background: #FFFFFF !important;
+		border: 1px solid #D1D5DB !important;
+	}
+
+	.doc-ref,
+	.tl-title {
+		color: #111827 !important;
+	}
+
+	.doc-meta,
+	.tl-meta,
+	.tl-time {
+		color: #475569 !important;
+	}
+
+	.stock-bar {
+		background: #E2E8F0 !important;
+		border: 1px solid #D1D5DB !important;
+	}
+
+	.empty,
+	.empty-title,
+	.empty-sub {
+		color: #475569 !important;
+	}
+}

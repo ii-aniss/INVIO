@@ -3,21 +3,24 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Produits')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='produits'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'produits')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#7FB5A8;">
 		<div>
 			<div class="subtitle">Référentiels</div>
 			<h1 class="editorial">Produits</h1>
 		</div>
 		<div class="page-head-actions">
+			<button type="button" class="btn-outline" onclick="window.print()">
+				<i class="bi bi-printer"></i> Imprimer
+			</button>
 			<a class="btn-invio-mint" sec:authorize="hasRole('ADMIN')" th:href="@{/produits/nouveau}">
 				<i class="bi bi-plus-lg"></i> Nouveau produit
 			</a>
 		</div>
 	</div>
 
-	<div class="panel">
+	<div class="panel ledger-panel" data-stamp="Catalogue">
 		<div class="module-toolbar">
 			<form class="module-search-form" th:action="@{/produits}" method="get">
 				<input class="module-search-input" type="text" name="recherche" th:value="${recherche}"
@@ -28,17 +31,18 @@
 			<div class="panel-subtitle" th:text="${#lists.size(produits)} + ' référence(s)'">0 référence(s)</div>
 		</div>
 
-		<div class="table-wrap" th:if="${!produits.isEmpty()}">
+		<div class="table-wrap" th:if="${!#lists.isEmpty(produits)}">
 			<table class="invio-table">
 				<thead>
 					<tr>
-						<th>Produit</th>
-						<th>Catégorie</th>
-						<th>Unité</th>
-						<th>Prix unitaire</th>
-						<th>Stock</th>
-						<th>État</th>
-						<th sec:authorize="hasRole('ADMIN')">Actions</th>
+						<th class="col-code">Référence</th>
+						<th class="col-name">Désignation</th>
+						<th class="col-name">Catégorie</th>
+						<th class="col-short">Unité</th>
+						<th class="col-num num">Prix unitaire</th>
+						<th class="col-num num">Stock</th>
+						<th class="col-status">État</th>
+						<th class="no-print-col actions-col" sec:authorize="hasRole('ADMIN')">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -46,28 +50,24 @@
 					    th:with="qte=${stocks.get(p.id)},
 					             isRupture=${qte <= 0},
 					             isFaible=${qte > 0 and qte <= p.seuilAlerte},
-					             ratio=${p.seuilAlerte <= 0 ? (qte > 0 ? 100 : 0) : (qte <= 0 ? 0 : (qte >= p.seuilAlerte * 2 ? 100 : (qte * 100) / (p.seuilAlerte * 2)))}">
-						<td class="prod-cell">
-							<div class="p-name" th:text="${p.designation}">Désignation</div>
-							<div class="p-code" th:text="${p.code}">CODE</div>
-						</td>
+					             state=${isRupture ? 'rupture' : (isFaible ? 'faible' : 'normal')}">
+						<td><span class="ledger-code" th:text="${p.code}">CODE</span></td>
+						<td class="prod-cell"><div class="p-name" th:text="${p.designation}">Désignation</div></td>
 						<td th:text="${p.categorie.nom}">Catégorie</td>
 						<td th:text="${p.unite.nom}">Unité</td>
-						<td class="mono" th:text="${#numbers.formatDecimal(p.prixUnitaire, 1, 2)} + ' DH'">0.00 DH</td>
-						<td>
+						<td class="mono num" th:text="${#numbers.formatDecimal(p.prixUnitaire, 1, 2)} + ' DH'">0.00 DH</td>
+						<td class="num">
 							<div class="stock-cell">
 								<span class="stock-cell-text" th:text="${qte + ' / ' + p.seuilAlerte}">0 / 0</span>
-								<div class="stock-bar">
-									<span th:style="'width:' + ${ratio} + '%;background:' + (${isRupture} ? 'var(--invio-danger)' : (${isFaible} ? 'var(--invio-warning)' : 'var(--invio-success)'))"></span>
-								</div>
+								<div th:replace="~{fragments/schematics :: threshold-gauge(${qte}, ${p.seuilAlerte}, ${state})}"></div>
 							</div>
 						</td>
 						<td>
 							<span class="badge-stock"
-							      th:classappend="${isRupture ? 'rupture' : (isFaible ? 'faible' : 'normal')}"
+							      th:classappend="${state}"
 							      th:text="${isRupture ? 'Rupture' : (isFaible ? 'Faible' : 'Normal')}">Normal</span>
 						</td>
-						<td sec:authorize="hasRole('ADMIN')">
+						<td class="no-print-col actions-col" sec:authorize="hasRole('ADMIN')">
 							<div class="table-actions">
 								<a class="btn-mint-outline" th:href="@{/produits/{id}/modifier(id=${p.id})}">Modifier</a>
 								<form th:action="@{/produits/{id}/supprimer(id=${p.id})}" method="post" class="m-0"
@@ -81,9 +81,8 @@
 			</table>
 		</div>
 
-		<div th:if="${produits.isEmpty()}" class="empty">
-			<i class="bi bi-box-seam"></i>
-			Aucun produit enregistré.
+		<div th:if="${#lists.isEmpty(produits)}" data-empty-state="produits">
+			<div th:replace="~{fragments/schematics :: empty-slip('Aucun produit enregistré.', 'Ajoutez une première référence pour commencer le suivi de stock.')}"></div>
 		</div>
 	</div>
 </main>

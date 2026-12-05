@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<body>
+
+<!-- Stats Overview Row: Bon de livraison (real counts) -->
+<div th:fragment="flow-bl" class="stats-row bl no-print">
+	<div class="stat-tile">
+		<div class="stat-tile-icon bl"><i class="bi bi-file-earmark-text"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents)}">0</div>
+			<div class="stat-tile-label">Total bons</div>
+		</div>
+	</div>
+	<div class="stat-tile">
+		<div class="stat-tile-icon valide"><i class="bi bi-check-circle"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents.?[statut.name() == 'VALIDE'])}">0</div>
+			<div class="stat-tile-label">Validés</div>
+		</div>
+	</div>
+	<div class="stat-tile">
+		<div class="stat-tile-icon brouillon"><i class="bi bi-pencil"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents.?[statut.name() == 'BROUILLON'])}">0</div>
+			<div class="stat-tile-label">Brouillons</div>
+		</div>
+	</div>
+	<div class="stat-tile">
+		<div class="stat-tile-icon annule"><i class="bi bi-x-circle"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents.?[statut.name() == 'ANNULE'])}">0</div>
+			<div class="stat-tile-label">Annulés</div>
+		</div>
+	</div>
+</div>
+
+<!-- Stats Overview Row: Bon de sortie (real counts) -->
+<div th:fragment="flow-bs" class="stats-row bs no-print">
+	<div class="stat-tile">
+		<div class="stat-tile-icon bs"><i class="bi bi-file-earmark-text"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents)}">0</div>
+			<div class="stat-tile-label">Total bons</div>
+		</div>
+	</div>
+	<div class="stat-tile">
+		<div class="stat-tile-icon valide"><i class="bi bi-check-circle"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents.?[statut.name() == 'VALIDE'])}">0</div>
+			<div class="stat-tile-label">Validés</div>
+		</div>
+	</div>
+	<div class="stat-tile">
+		<div class="stat-tile-icon brouillon"><i class="bi bi-pencil"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents.?[statut.name() == 'BROUILLON'])}">0</div>
+			<div class="stat-tile-label">Brouillons</div>
+		</div>
+	</div>
+	<div class="stat-tile">
+		<div class="stat-tile-icon annule"><i class="bi bi-x-circle"></i></div>
+		<div class="stat-tile-body">
+			<div class="stat-tile-value" th:text="${#lists.size(documents.?[statut.name() == 'ANNULE'])}">0</div>
+			<div class="stat-tile-label">Annulés</div>
+		</div>
+	</div>
+</div>
+
+<!-- Inline SVG Threshold Gauge / 5-Slot Bar -->
+<div th:fragment="threshold-gauge(qte, seuil, state)"
+     class="threshold-gauge-wrap"
+     th:with="fillColor=${state == 'rupture' ? '#E06363' : (state == 'faible' ? '#E0A84C' : '#5CB874')},
+              slots=${qte <= 0 ? 0 : (seuil <= 0 ? 5 : (qte >= seuil * 2 ? 5 : ((qte * 5) / (seuil * 2) < 1 ? 1 : (qte * 5) / (seuil * 2))))}">
+	<svg class="threshold-svg" viewBox="0 0 92 14" fill="none" xmlns="http://www.w3.org/2000/svg"
+	     th:attr="aria-label=${'Niveau ' + qte + ' sur seuil ' + seuil}">
+		<rect x="1" y="3" width="15" height="8" rx="2.5"
+		      th:attr="fill=${slots >= 1 ? fillColor : 'rgba(136,142,138,0.20)'}"></rect>
+		<rect x="19" y="3" width="15" height="8" rx="2.5"
+		      th:attr="fill=${slots >= 2 ? fillColor : 'rgba(136,142,138,0.20)'}"></rect>
+		<rect x="37" y="3" width="15" height="8" rx="2.5"
+		      th:attr="fill=${slots >= 3 ? fillColor : 'rgba(136,142,138,0.20)'}"></rect>
+		<rect x="55" y="3" width="15" height="8" rx="2.5"
+		      th:attr="fill=${slots >= 4 ? fillColor : 'rgba(136,142,138,0.20)'}"></rect>
+		<rect x="73" y="3" width="15" height="8" rx="2.5"
+		      th:attr="fill=${slots >= 5 ? fillColor : 'rgba(136,142,138,0.20)'}"></rect>
+		<line x1="53.5" y1="0.5" x2="53.5" y2="13.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+	</svg>
+</div>
+
+<!-- Custom Inline SVG Warehouse-Slip Illustration for Empty States -->
+<div th:fragment="empty-slip(title, subtitle)" class="empty empty-svg-wrap">
+	<svg class="empty-slip-svg" viewBox="0 0 120 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+		<rect x="14" y="10" width="92" height="68" rx="12" fill="rgba(127,181,168,0.06)" stroke="rgba(127,181,168,0.28)" stroke-dasharray="4 3"/>
+		<path d="M36 22H72L84 34V64C84 66.2091 82.2091 68 80 68H36C33.7909 68 32 66.2091 32 64V26C32 23.7909 33.7909 22 36 22Z"
+		      fill="rgba(127,181,168,0.09)" stroke="#7FB5A8" stroke-width="1.4"/>
+		<path d="M72 22V34H84" stroke="#7FB5A8" stroke-width="1.4" stroke-linejoin="round"/>
+		<line x1="42" y1="41" x2="74" y2="41" stroke="#7FB5A8" stroke-opacity="0.65" stroke-width="1.5" stroke-linecap="round"/>
+		<line x1="42" y1="49" x2="66" y2="49" stroke="#7FB5A8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+		<line x1="42" y1="57" x2="58" y2="57" stroke="#7FB5A8" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round"/>
+		<rect x="64" y="51" width="16" height="9" rx="2.5" transform="rotate(-6 64 51)" stroke="#7FB5A8" stroke-opacity="0.7" stroke-width="1.1"/>
+	</svg>
+	<div class="empty-title" th:text="${title}">Aucun élément</div>
+	<div class="empty-sub" th:if="${subtitle != null}" th:text="${subtitle}"></div>
+</div>
+
+</body>
+</html>

@@ -3,30 +3,35 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Unités')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='unites'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'unites')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#E0A84C;">
 		<div>
-			<div class="subtitle">Référentiels</div>
+			<div class="subtitle">Référentiels · Mesures</div>
 			<h1 class="editorial">Unités de mesure</h1>
 		</div>
-		<a class="btn-invio-mint" sec:authorize="hasRole('ADMIN')" th:href="@{/unites/nouveau}">
-			<i class="bi bi-plus-lg"></i> Nouvelle unité
-		</a>
+		<div class="page-head-actions">
+			<button type="button" class="btn-outline" onclick="window.print()">
+				<i class="bi bi-printer"></i> Imprimer
+			</button>
+			<a class="btn-invio-mint" sec:authorize="hasRole('ADMIN')" th:href="@{/unites/nouveau}">
+				<i class="bi bi-plus-lg"></i> Nouvelle unité
+			</a>
+		</div>
 	</div>
-	<div class="panel">
-		<div class="table-wrap" th:if="${!unites.isEmpty()}">
+	<div class="panel ledger-panel" data-stamp="Registre · Mesures">
+		<div class="table-wrap" th:if="${!#lists.isEmpty(unites)}">
 			<table class="invio-table">
 				<thead>
 					<tr>
-						<th>Nom</th>
-						<th sec:authorize="hasRole('ADMIN')">Actions</th>
+						<th class="col-name">Nom</th>
+						<th class="no-print-col actions-col" sec:authorize="hasRole('ADMIN')">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr th:each="u : ${unites}">
 						<td class="prod-cell"><div class="p-name" th:text="${u.nom}">Nom</div></td>
-						<td sec:authorize="hasRole('ADMIN')">
+						<td class="no-print-col actions-col" sec:authorize="hasRole('ADMIN')">
 							<div class="table-actions">
 								<a class="btn-mint-outline" th:href="@{/unites/{id}/modifier(id=${u.id})}">Modifier</a>
 								<form th:action="@{/unites/{id}/supprimer(id=${u.id})}" method="post" class="m-0"
@@ -39,9 +44,9 @@
 				</tbody>
 			</table>
 		</div>
-		<div th:if="${unites.isEmpty()}" class="empty">
-			<i class="bi bi-rulers"></i>
-			Aucune unité enregistrée.
+
+		<div th:if="${#lists.isEmpty(unites)}" data-empty-state="unites">
+			<div th:replace="~{fragments/schematics :: empty-slip('Aucune unité enregistrée.', 'Ajoutez des unités (Pièce, Boîte, Litre...) pour qualifier vos produits.')}"></div>
 		</div>
 	</div>
 </main>

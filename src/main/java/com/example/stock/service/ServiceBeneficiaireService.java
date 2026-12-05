@@ -1,6 +1,7 @@
 package com.example.stock.service;
 
 import com.example.stock.domain.ServiceBeneficiaire;
+import com.example.stock.repository.BonSortieRepository;
 import com.example.stock.repository.DocumentRepository;
 import com.example.stock.repository.ServiceBeneficiaireRepository;
 import org.springframework.stereotype.Service;
@@ -12,11 +13,13 @@ import java.util.List;
 public class ServiceBeneficiaireService {
 
 	private final ServiceBeneficiaireRepository serviceBeneficiaireRepository;
+	private final BonSortieRepository bonSortieRepository;
 	private final DocumentRepository documentRepository;
 
 	public ServiceBeneficiaireService(ServiceBeneficiaireRepository serviceBeneficiaireRepository,
-			DocumentRepository documentRepository) {
+			BonSortieRepository bonSortieRepository, DocumentRepository documentRepository) {
 		this.serviceBeneficiaireRepository = serviceBeneficiaireRepository;
+		this.bonSortieRepository = bonSortieRepository;
 		this.documentRepository = documentRepository;
 	}
 
@@ -26,6 +29,11 @@ public class ServiceBeneficiaireService {
 			return serviceBeneficiaireRepository.findAllByOrderByNomAsc();
 		}
 		return serviceBeneficiaireRepository.findByNomContainingIgnoreCaseOrderByNomAsc(recherche.trim());
+	}
+
+	@Transactional(readOnly = true)
+	public long compter() {
+		return serviceBeneficiaireRepository.count();
 	}
 
 	@Transactional(readOnly = true)
@@ -68,9 +76,9 @@ public class ServiceBeneficiaireService {
 	@Transactional
 	public void supprimer(Long id) {
 		ServiceBeneficiaire existant = parId(id);
-		documentRepository.findByServiceBeneficiaireId(id).ifPresent(d -> {
+		if (documentRepository.existsByServiceBeneficiaireId(id) || bonSortieRepository.existsByServiceBeneficiaireId(id)) {
 			throw new MetierException("Ce service est associé à des documents et ne peut pas être supprimé.");
-		});
+		}
 		serviceBeneficiaireRepository.delete(existant);
 	}
 }

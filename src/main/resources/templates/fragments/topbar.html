@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<html xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 <body>
 
 <header th:fragment="topbar" class="topbar">
@@ -7,7 +8,7 @@
 		<i class="bi bi-list"></i>
 	</button>
 
-	<form class="search-box" th:action="@{/produits}" method="get">
+	<form class="search-box" th:action="@{/produits}" method="get" sec:authorize="hasRole('ADMIN')">
 		<i class="bi bi-search"></i>
 		<input type="text" id="globalSearch" name="recherche" th:value="${recherche}"
 		       placeholder="Rechercher un produit, un code...">

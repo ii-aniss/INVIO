@@ -1,15 +1,16 @@
 package com.example.stock.controller;
 
-import com.example.stock.domain.Document;
-import com.example.stock.domain.Mouvement;
+import com.example.stock.domain.BonLivraison;
+import com.example.stock.domain.BonSortie;
+import com.example.stock.domain.MouvementStock;
 import com.example.stock.domain.Produit;
 import com.example.stock.domain.StatutDocument;
-import com.example.stock.domain.TypeDocument;
-import com.example.stock.repository.CategorieRepository;
-import com.example.stock.repository.FournisseurRepository;
-import com.example.stock.repository.ServiceBeneficiaireRepository;
-import com.example.stock.service.DocumentService;
+import com.example.stock.service.BonLivraisonService;
+import com.example.stock.service.BonSortieService;
+import com.example.stock.service.CategorieService;
+import com.example.stock.service.FournisseurService;
 import com.example.stock.service.ProduitService;
+import com.example.stock.service.ServiceBeneficiaireService;
 import com.example.stock.service.StockService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,21 +27,22 @@ import java.util.Map;
 public class DashboardController {
 
 	private final ProduitService produitService;
-	private final FournisseurRepository fournisseurRepository;
-	private final ServiceBeneficiaireRepository serviceBeneficiaireRepository;
-	private final CategorieRepository categorieRepository;
-	private final DocumentService documentService;
+	private final FournisseurService fournisseurService;
+	private final ServiceBeneficiaireService serviceBeneficiaireService;
+	private final CategorieService categorieService;
+	private final BonLivraisonService bonLivraisonService;
+	private final BonSortieService bonSortieService;
 	private final StockService stockService;
 
-	public DashboardController(ProduitService produitService, FournisseurRepository fournisseurRepository,
-			ServiceBeneficiaireRepository serviceBeneficiaireRepository,
-			CategorieRepository categorieRepository, DocumentService documentService,
-			StockService stockService) {
+	public DashboardController(ProduitService produitService, FournisseurService fournisseurService,
+			ServiceBeneficiaireService serviceBeneficiaireService, CategorieService categorieService,
+			BonLivraisonService bonLivraisonService, BonSortieService bonSortieService, StockService stockService) {
 		this.produitService = produitService;
-		this.fournisseurRepository = fournisseurRepository;
-		this.serviceBeneficiaireRepository = serviceBeneficiaireRepository;
-		this.categorieRepository = categorieRepository;
-		this.documentService = documentService;
+		this.fournisseurService = fournisseurService;
+		this.serviceBeneficiaireService = serviceBeneficiaireService;
+		this.categorieService = categorieService;
+		this.bonLivraisonService = bonLivraisonService;
+		this.bonSortieService = bonSortieService;
 		this.stockService = stockService;
 	}
 
@@ -51,22 +53,22 @@ public class DashboardController {
 
 		List<Produit> lowStock = produitService.stockFaible();
 
-		List<Document> draftBL = documentService.lister(TypeDocument.BL, StatutDocument.BROUILLON);
-		List<Document> draftBS = documentService.lister(TypeDocument.BS, StatutDocument.BROUILLON);
+		List<BonLivraison> draftBL = bonLivraisonService.lister(StatutDocument.BROUILLON);
+		List<BonSortie> draftBS = bonSortieService.lister(StatutDocument.BROUILLON);
 
-		List<Mouvement> mouvements = stockService.derniersMouvements();
+		List<MouvementStock> mouvements = stockService.derniersMouvementsStock();
 
 		Map<String, Long> categories = new LinkedHashMap<>();
-		for (var cat : categorieRepository.findAllByOrderByNomAsc()) {
-			categories.put(cat.getNom(), produitService.lister(null).stream()
+		for (var cat : categorieService.lister()) {
+			categories.put(cat.getNom(), produits.stream()
 					.filter(p -> p.getCategorie().getId().equals(cat.getId())).count());
 		}
 
 		model.addAttribute("produitsCount", produits.size());
-		model.addAttribute("fournisseursCount", fournisseurRepository.count());
-		model.addAttribute("servicesCount", serviceBeneficiaireRepository.count());
-		model.addAttribute("blValides", documentService.compterValides(TypeDocument.BL));
-		model.addAttribute("bsValides", documentService.compterValides(TypeDocument.BS));
+		model.addAttribute("fournisseursCount", fournisseurService.compter());
+		model.addAttribute("servicesCount", serviceBeneficiaireService.compter());
+		model.addAttribute("blValides", bonLivraisonService.compter(StatutDocument.VALIDÉ));
+		model.addAttribute("bsValides", bonSortieService.compter(StatutDocument.VALIDÉ));
 		model.addAttribute("lowStock", lowStock);
 		model.addAttribute("stocks", stocks);
 		model.addAttribute("draftBL", draftBL);

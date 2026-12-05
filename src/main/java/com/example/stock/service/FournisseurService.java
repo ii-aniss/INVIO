@@ -1,6 +1,8 @@
 package com.example.stock.service;
 
 import com.example.stock.domain.Fournisseur;
+import com.example.stock.repository.BonLivraisonRepository;
+import com.example.stock.repository.DocumentRepository;
 import com.example.stock.repository.FournisseurRepository;
 import com.example.stock.repository.ProduitRepository;
 import org.springframework.stereotype.Service;
@@ -12,10 +14,15 @@ import java.util.List;
 public class FournisseurService {
 
 	private final FournisseurRepository fournisseurRepository;
+	private final BonLivraisonRepository bonLivraisonRepository;
+	private final DocumentRepository documentRepository;
 	private final ProduitRepository produitRepository;
 
-	public FournisseurService(FournisseurRepository fournisseurRepository, ProduitRepository produitRepository) {
+	public FournisseurService(FournisseurRepository fournisseurRepository, BonLivraisonRepository bonLivraisonRepository,
+			DocumentRepository documentRepository, ProduitRepository produitRepository) {
 		this.fournisseurRepository = fournisseurRepository;
+		this.bonLivraisonRepository = bonLivraisonRepository;
+		this.documentRepository = documentRepository;
 		this.produitRepository = produitRepository;
 	}
 
@@ -25,6 +32,11 @@ public class FournisseurService {
 			return fournisseurRepository.findAllByOrderByNomAsc();
 		}
 		return fournisseurRepository.findByNomContainingIgnoreCaseOrderByNomAsc(recherche.trim());
+	}
+
+	@Transactional(readOnly = true)
+	public long compter() {
+		return fournisseurRepository.count();
 	}
 
 	@Transactional(readOnly = true)
@@ -68,6 +80,9 @@ public class FournisseurService {
 	@Transactional
 	public void supprimer(Long id) {
 		Fournisseur existant = parId(id);
+		if (documentRepository.existsByFournisseurId(id) || bonLivraisonRepository.existsByFournisseurId(id)) {
+			throw new MetierException("Ce fournisseur est associé à un document et ne peut pas être supprimé.");
+		}
 		if (produitRepository.existsByFournisseurId(id)) {
 			throw new MetierException("Ce fournisseur est associé à des produits et ne peut pas être supprimé.");
 		}

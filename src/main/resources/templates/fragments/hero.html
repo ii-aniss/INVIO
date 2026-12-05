@@ -8,7 +8,7 @@
                   draftsCount=${#lists.size(draftBL) + #lists.size(draftBS)},
                   healthPct=${produitsCount == 0 ? 100 : ((produitsCount - #lists.size(lowStock)) * 100) / produitsCount}">
 
-	<img class="hero-watermark" th:src="@{/images/invio-logo.png}" alt="" aria-hidden="true">
+	<img class="hero-watermark" th:src="@{/images/logo for dark mode.png}" alt="" aria-hidden="true">
 
 	<div class="hero-main">
 		<div class="hero-date" th:text="${#strings.capitalize(today)}">Jeudi 3 décembre 2026</div>
@@ -17,25 +17,26 @@
 		</h1>
 		<p class="hero-summary">
 			<span th:if="${alertsCount == 0 and draftsCount == 0}">
-				Aucune alerte critique ni bon en attente. Le stock général reste sous contrôle.
+				Aucune alerte de stock ni bon en attente. Le stock général reste sous contrôle.
 			</span>
 			<span th:unless="${alertsCount == 0 and draftsCount == 0}">
 				<strong th:text="${alertsCount}">0</strong> produit(s) sous le seuil d'alerte et
 				<strong th:text="${draftsCount}">0</strong> bon(s) en attente de validation.
 			</span>
 		</p>
-		<div class="hero-actions">
+		<div class="hero-actions" sec:authorize="hasRole('ADMIN')">
 			<a class="btn-invio" th:href="@{/bons-livraison/nouveau}">
 				<i class="bi bi-plus-lg"></i> Bon de livraison
 			</a>
 			<a class="btn-ghost" th:href="@{/bons-sortie/nouveau}">
-				Nouveau bon de sortie
+				<i class="bi bi-box-arrow-up"></i> Nouveau bon de sortie
 			</a>
 		</div>
 	</div>
 
 	<div class="hero-panel">
-		<div class="health-ring" th:attr="data-percent=${healthPct}" title="Part des produits au-dessus du seuil d'alerte">
+		<div class="health-ring" th:attr="data-percent=${healthPct}"
+		     title="Part des produits au-dessus de leur seuil d'alerte">
 			<svg viewBox="0 0 78 78">
 				<circle class="health-ring-bg" cx="39" cy="39" r="32"></circle>
 				<circle class="health-ring-fg" cx="39" cy="39" r="32"

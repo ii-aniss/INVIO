@@ -52,7 +52,7 @@ public class Document {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
-	private StatutDocument statut = StatutDocument.BROUILLON;
+	private StatutDocumentLegacy statut = StatutDocumentLegacy.BROUILLON;
 
 	@Column(length = 255)
 	private String commentaire;

@@ -2,57 +2,66 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Bons de sortie')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='bs'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'bs')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#DF9A7E;">
 		<div>
 			<div class="subtitle">Mouvements · Sorties</div>
 			<h1 class="editorial">Bons de sortie</h1>
 		</div>
-		<a class="btn-invio-mint" th:href="@{/bons-sortie/nouveau}">
-			<i class="bi bi-plus-lg"></i> Nouveau bon de sortie
-		</a>
+		<div class="page-head-actions">
+			<button type="button" class="btn-outline" onclick="window.print()">
+				<i class="bi bi-printer"></i> Imprimer
+			</button>
+			<a class="btn-invio-mint" th:href="@{/bons-sortie/nouveau}">
+				<i class="bi bi-plus-lg"></i> Nouveau bon de sortie
+			</a>
+		</div>
 	</div>
 
-	<div class="panel" id="docsPanel">
+	<div th:replace="~{fragments/schematics :: flow-bs}"></div>
+
+	<div class="panel ledger-panel" id="docsPanel" data-stamp="Registre · Sorties">
 		<div class="module-toolbar">
 			<div class="filter-tabs" role="tablist" aria-label="Filtrer par statut">
 				<button type="button" class="filter-tab active" data-doc-filter="all">
 					Tous · <span th:text="${#lists.size(documents)}">0</span>
 				</button>
 				<button type="button" class="filter-tab" data-doc-filter="BROUILLON">Brouillons</button>
-				<button type="button" class="filter-tab" data-doc-filter="VALIDE">Validés</button>
-				<button type="button" class="filter-tab" data-doc-filter="ANNULE">Annulés</button>
+				<button type="button" class="filter-tab" data-doc-filter="VALIDÉ">Validés</button>
+				<button type="button" class="filter-tab" data-doc-filter="ANNULÉ">Annulés</button>
 			</div>
 			<div class="panel-subtitle">Affectations aux services</div>
 		</div>
 
-		<div class="table-wrap" th:if="${!documents.isEmpty()}">
+		<div class="table-wrap" th:if="${!#lists.isEmpty(documents)}">
 			<table class="invio-table">
 				<thead>
 					<tr>
-						<th>Référence</th>
-						<th>Service bénéficiaire</th>
-						<th>Date</th>
-						<th>Commentaire</th>
-						<th>Statut</th>
-						<th>Actions</th>
+						<th class="col-code">Référence</th>
+						<th class="col-name">Service bénéficiaire</th>
+						<th class="col-date">Date</th>
+						<th class="col-note">Commentaire</th>
+						<th class="col-status">Statut</th>
+						<th class="no-print-col actions-col">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr th:each="d : ${documents}" th:attr="data-doc-statut=${d.statut.name()}">
-						<td class="mono" th:text="${d.reference}">BS-REF</td>
+						<td><a class="ledger-code text-decoration-none" th:href="@{/bons-sortie/{id}(id=${d.id})}"
+						       th:text="${d.reference}">BS-REF</a></td>
 						<td class="prod-cell">
 							<div class="p-name" th:text="${d.serviceBeneficiaire?.nom} ?: '—'">—</div>
 						</td>
 						<td class="mono" th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</td>
 						<td th:text="${d.commentaire != null and !d.commentaire.isBlank() ? d.commentaire : '—'}">—</td>
 						<td>
-							<span class="badge-statut"
-							      th:classappend="${d.statut.name()}"
-							      th:text="${d.statut.name() == 'BROUILLON' ? 'Brouillon' : (d.statut.name() == 'VALIDE' ? 'Validé' : 'Annulé')}">Brouillon</span>
+							<span class="stamp-pill"
+							      th:classappend="${d.statut.name() == 'VALIDÉ' ? 'VALIDE' : (d.statut.name() == 'ANNULÉ' ? 'ANNULE' : 'BROUILLON')}"
+							      th:text="${d.statut.name() == 'BROUILLON' ? 'Brouillon' : (d.statut.name() == 'VALIDÉ' ? 'Validé' : 'Annulé')}">Brouillon</span>
 						</td>
-						<td>
+						<td class="no-print-col actions-col">
+							<a class="btn-ghost btn-sm" th:href="@{/bons-sortie/{id}(id=${d.id})}">Détails</a>
 							<div class="table-actions" th:if="${d.statut.name() == 'BROUILLON'}">
 								<a class="btn-mint-outline" th:href="@{/bons-sortie/{id}/modifier(id=${d.id})}">Modifier</a>
 								<form th:action="@{/bons-sortie/{id}/valider(id=${d.id})}" method="post" class="m-0">
@@ -69,9 +78,9 @@
 				</tbody>
 			</table>
 		</div>
-		<div th:if="${documents.isEmpty()}" class="empty">
-			<i class="bi bi-file-earmark-arrow-up"></i>
-			Aucun bon de sortie enregistré.
+
+		<div th:if="${#lists.isEmpty(documents)}" data-empty-state="documents">
+			<div th:replace="~{fragments/schematics :: empty-slip('Aucun bon de sortie enregistré.', 'Créez un bon de sortie pour affecter des produits à un service bénéficiaire.')}"></div>
 		</div>
 	</div>
 </main>

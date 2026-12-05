@@ -6,6 +6,11 @@ import com.example.stock.domain.Produit;
 import com.example.stock.domain.Unite;
 import com.example.stock.repository.CategorieRepository;
 import com.example.stock.repository.FournisseurRepository;
+import com.example.stock.repository.LigneBonLivraisonRepository;
+import com.example.stock.repository.LigneBonSortieRepository;
+import com.example.stock.repository.LigneDocumentRepository;
+import com.example.stock.repository.MouvementRepository;
+import com.example.stock.repository.MouvementStockRepository;
 import com.example.stock.repository.ProduitRepository;
 import com.example.stock.repository.UniteRepository;
 import org.springframework.stereotype.Service;
@@ -22,15 +27,27 @@ public class ProduitService {
 	private final CategorieRepository categorieRepository;
 	private final UniteRepository uniteRepository;
 	private final FournisseurRepository fournisseurRepository;
+	private final LigneDocumentRepository ligneDocumentRepository;
+	private final LigneBonLivraisonRepository ligneBonLivraisonRepository;
+	private final LigneBonSortieRepository ligneBonSortieRepository;
+	private final MouvementRepository mouvementRepository;
+	private final MouvementStockRepository mouvementStockRepository;
 	private final StockService stockService;
 
 	public ProduitService(ProduitRepository produitRepository, CategorieRepository categorieRepository,
 			UniteRepository uniteRepository, FournisseurRepository fournisseurRepository,
-			StockService stockService) {
+			LigneDocumentRepository ligneDocumentRepository, LigneBonLivraisonRepository ligneBonLivraisonRepository,
+			LigneBonSortieRepository ligneBonSortieRepository, MouvementRepository mouvementRepository,
+			MouvementStockRepository mouvementStockRepository, StockService stockService) {
 		this.produitRepository = produitRepository;
 		this.categorieRepository = categorieRepository;
 		this.uniteRepository = uniteRepository;
 		this.fournisseurRepository = fournisseurRepository;
+		this.ligneDocumentRepository = ligneDocumentRepository;
+		this.ligneBonLivraisonRepository = ligneBonLivraisonRepository;
+		this.ligneBonSortieRepository = ligneBonSortieRepository;
+		this.mouvementRepository = mouvementRepository;
+		this.mouvementStockRepository = mouvementStockRepository;
 		this.stockService = stockService;
 	}
 
@@ -60,6 +77,13 @@ public class ProduitService {
 		if (produitRepository.existsByCodeIgnoreCase(code)) {
 			throw new MetierException("Un produit porte déjà ce code.");
 		}
+		verifierValeurs(produit);
+		if (categorieId == null) {
+			throw new MetierException("Veuillez sélectionner une catégorie.");
+		}
+		if (uniteId == null) {
+			throw new MetierException("Veuillez sélectionner une unité.");
+		}
 		Categorie categorie = categorieRepository.findById(categorieId)
 				.orElseThrow(() -> new MetierException("Catégorie introuvable."));
 		Unite unite = uniteRepository.findById(uniteId)
@@ -74,12 +98,6 @@ public class ProduitService {
 		produit.setCategorie(categorie);
 		produit.setUnite(unite);
 		produit.setFournisseur(fournisseur);
-		if (produit.getPrixUnitaire() == null || produit.getPrixUnitaire() < 0) {
-			produit.setPrixUnitaire(0.0);
-		}
-		if (produit.getSeuilAlerte() == null || produit.getSeuilAlerte() < 0) {
-			produit.setSeuilAlerte(0);
-		}
 		return produitRepository.save(produit);
 	}
 
@@ -95,6 +113,13 @@ public class ProduitService {
 				&& produitRepository.existsByCodeIgnoreCase(code)) {
 			throw new MetierException("Un produit porte déjà ce code.");
 		}
+		verifierValeurs(produit);
+		if (categorieId == null) {
+			throw new MetierException("Veuillez sélectionner une catégorie.");
+		}
+		if (uniteId == null) {
+			throw new MetierException("Veuillez sélectionner une unité.");
+		}
 		Categorie categorie = categorieRepository.findById(categorieId)
 				.orElseThrow(() -> new MetierException("Catégorie introuvable."));
 		Unite unite = uniteRepository.findById(uniteId)
@@ -109,16 +134,30 @@ public class ProduitService {
 		existant.setCategorie(categorie);
 		existant.setUnite(unite);
 		existant.setFournisseur(fournisseur);
-		existant.setPrixUnitaire(produit.getPrixUnitaire() == null || produit.getPrixUnitaire() < 0
-				? 0.0 : produit.getPrixUnitaire());
-		existant.setSeuilAlerte(produit.getSeuilAlerte() == null || produit.getSeuilAlerte() < 0
-				? 0 : produit.getSeuilAlerte());
+		existant.setPrixUnitaire(produit.getPrixUnitaire());
+		existant.setSeuilAlerte(produit.getSeuilAlerte());
 		return produitRepository.save(existant);
+	}
+
+	private void verifierValeurs(Produit produit) {
+		if (produit.getPrixUnitaire() == null || produit.getPrixUnitaire() < 0) {
+			throw new MetierException("Le prix unitaire doit être positif ou nul.");
+		}
+		if (produit.getSeuilAlerte() == null || produit.getSeuilAlerte() < 0) {
+			throw new MetierException("Le seuil d'alerte doit être positif ou nul.");
+		}
 	}
 
 	@Transactional
 	public void supprimer(Long id) {
 		Produit existant = parId(id);
+		if (ligneDocumentRepository.existsByProduitId(id) || ligneBonLivraisonRepository.existsByProduitId(id)
+				|| ligneBonSortieRepository.existsByProduitId(id)) {
+			throw new MetierException("Ce produit est référencé par des documents et ne peut pas être supprimé.");
+		}
+		if (mouvementRepository.existsByProduitId(id) || mouvementStockRepository.existsByProduitId(id)) {
+			throw new MetierException("Ce produit est référencé par des mouvements de stock et ne peut pas être supprimé.");
+		}
 		produitRepository.delete(existant);
 	}
 

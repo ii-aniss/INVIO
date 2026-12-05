@@ -1,27 +1,40 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 :root {
+	color-scheme: dark;
+
 	/* Core surfaces */
-	--invio-bg: #0A0B0A;
-	--invio-sidebar: #101211;
-	--invio-surface: #151716;
-	--invio-raised: #1D201E;
-	--invio-elevated: #232724;
+	--invio-bg: #090B0A;
+	--invio-sidebar: rgba(15, 18, 17, 0.92);
+	--invio-surface: rgba(21, 24, 23, 0.78);
+	--invio-surface-solid: #151817;
+	--invio-raised: rgba(31, 36, 34, 0.85);
+	--invio-elevated: #252A28;
 
 	/* Brand Forest-Teal & Sage Mint */
 	--invio-teal: #1A3C34;
-	--invio-teal-deep: #122B25;
+	--invio-teal-bright: #24574B;
+	--invio-teal-deep: #102620;
 	--invio-teal-soft: rgba(26, 60, 52, 0.55);
 	--invio-mint: #8FBFB0;
-	--invio-mint-bright: #A5D2C4;
+	--invio-mint-bright: #A9D6C8;
 	--invio-mint-dim: rgba(143, 191, 176, 0.14);
 
-	/* Borders & Ink */
-	--invio-border: #242725;
-	--invio-border-strong: #323734;
+	/* Adaptive Accent & Primary CTA */
+	--invio-accent: #8FBFB0;
+	--invio-accent-hover: #A9D6C8;
+	--invio-accent-soft: rgba(143, 191, 176, 0.13);
+	--invio-btn-bg: #EAECE6;
+	--invio-btn-hover: #FFFFFF;
+	--invio-btn-fg: #0F1412;
+
+	/* Borders, Specular Glass & Ink */
+	--invio-border: rgba(255, 255, 255, 0.08);
+	--invio-border-strong: rgba(255, 255, 255, 0.15);
+	--invio-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 	--invio-text: #F4F4EF;
-	--invio-text-soft: #C7C9C2;
-	--invio-muted: #868B87;
+	--invio-text-soft: #C7CBC4;
+	--invio-muted: #888E8A;
 
 	/* Semantic Status */
 	--invio-danger: #E06363;
@@ -38,26 +51,75 @@
 	--invio-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 	--invio-font-serif: 'DM Serif Display', Georgia, serif;
 	--invio-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-	--invio-radius: 14px;
+	--invio-radius: 15px;
 	--invio-radius-sm: 10px;
 	--invio-radius-lg: 18px;
-	--invio-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+	--invio-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
 	--invio-sidebar-width: 264px;
+
+	/* Real frosted glass surfaces */
+	--invio-glass-bg: rgba(20, 28, 25, 0.72);
+	--invio-glass-bg-strong: rgba(20, 28, 25, 0.84);
+	--invio-glass-border: rgba(127, 181, 168, 0.18);
+	--invio-glass-blur: 12px;
+	--invio-ambient-glow: rgba(127, 181, 168, 0.08);
 }
 
+/* ============================================================
+   LIGHT THEME — Luminous Botanical Mint & Frosted Ivory Glass
+   ============================================================ */
 .theme-light {
-	--invio-bg: #F3F3EE;
-	--invio-sidebar: #FFFFFF;
-	--invio-surface: #FFFFFF;
-	--invio-raised: #ECECE5;
-	--invio-elevated: #E3E4DC;
-	--invio-border: #DDDCD3;
-	--invio-border-strong: #C9C8BD;
-	--invio-text: #161816;
-	--invio-text-soft: #3D413E;
-	--invio-muted: #6C706C;
-	--invio-teal-soft: rgba(26, 60, 52, 0.10);
-	--invio-shadow: 0 10px 24px rgba(18, 30, 26, 0.06);
+	color-scheme: light;
+
+	--invio-bg: #F2F5F2;
+	--invio-sidebar: rgba(250, 252, 250, 0.90);
+	--invio-surface: rgba(255, 255, 255, 0.80);
+	--invio-surface-solid: #FFFFFF;
+	--invio-raised: rgba(232, 241, 236, 0.82);
+	--invio-elevated: #DCECE4;
+
+	/* Brighter emerald/sage green for light mode */
+	--invio-teal: #21735D;
+	--invio-teal-bright: #2B8D73;
+	--invio-teal-deep: #185746;
+	--invio-teal-soft: rgba(33, 115, 93, 0.12);
+	--invio-mint: #38A386;
+	--invio-mint-bright: #4DC0A1;
+	--invio-mint-dim: rgba(56, 163, 134, 0.16);
+
+	--invio-accent: #1D755E;
+	--invio-accent-hover: #145947;
+	--invio-accent-soft: rgba(33, 115, 93, 0.11);
+	--invio-btn-bg: #21735D;
+	--invio-btn-hover: #185A48;
+	--invio-btn-fg: #FFFFFF;
+
+	--invio-border: rgba(24, 62, 50, 0.11);
+	--invio-border-strong: rgba(24, 62, 50, 0.22);
+	--invio-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+	--invio-text: #13211C;
+	--invio-text-soft: #354740;
+	--invio-muted: #5F726B;
+
+	--invio-danger: #C93B3B;
+	--invio-danger-bg: rgba(201, 59, 59, 0.11);
+	--invio-warning: #B57310;
+	--invio-warning-bg: rgba(181, 115, 16, 0.12);
+	--invio-success: #218A4A;
+	--invio-success-bg: rgba(33, 138, 74, 0.12);
+
+	--invio-shadow: 0 10px 28px rgba(21, 52, 42, 0.08);
+
+	/* Real frosted glass surfaces (light paper) */
+	--invio-glass-bg: rgba(255, 255, 255, 0.76);
+	--invio-glass-bg-strong: rgba(255, 255, 255, 0.9);
+	--invio-glass-border: rgba(33, 115, 93, 0.16);
+	--invio-glass-blur: 12px;
+	--invio-ambient-glow: rgba(33, 115, 93, 0.07);
+}
+
+[hidden] {
+	display: none !important;
 }
 
 *,
@@ -80,6 +142,7 @@ body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	line-height: 1.5;
+	transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 h1, h2, h3, h4,
@@ -97,15 +160,19 @@ h1, h2, h3, h4,
 }
 
 .dot-grid {
-	background-image: radial-gradient(rgba(143, 191, 176, 0.07) 1px, transparent 1px);
-	background-size: 20px 20px;
+	background-image:
+		radial-gradient(ellipse 80% 50% at 85% 0%, rgba(26, 60, 52, 0.18), transparent 60%),
+		radial-gradient(rgba(143, 191, 176, 0.07) 1px, transparent 1px);
+	background-size: 100% 100%, 20px 20px;
 }
 
 .theme-light .dot-grid {
-	background-image: radial-gradient(rgba(26, 60, 52, 0.08) 1px, transparent 1px);
+	background-image:
+		radial-gradient(ellipse 80% 50% at 85% 0%, rgba(56, 163, 134, 0.12), transparent 62%),
+		radial-gradient(rgba(33, 115, 93, 0.10) 1px, transparent 1px);
+	background-size: 100% 100%, 20px 20px;
 }
 
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
 	width: 8px;
 	height: 8px;

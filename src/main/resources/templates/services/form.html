@@ -2,9 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Service')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='services'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'services')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#9B85C9;">
 		<div>
 			<div class="subtitle">Référentiels</div>
 			<h1 class="editorial" th:text="${service.id == null} ? 'Nouveau service' : 'Modifier le service'">Service</h1>
@@ -31,6 +31,10 @@
 					<label for="localisation">Localisation</label>
 					<input type="text" id="localisation" th:field="*{localisation}">
 				</div>
+			</div>
+			<div th:if="${#fields.hasErrors('*')}" class="flash erreur">
+				<i class="bi bi-exclamation-octagon-fill"></i>
+				<span th:errors="*{all}">Erreur de saisie</span>
 			</div>
 			<button class="btn-invio-mint" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
 		</form>

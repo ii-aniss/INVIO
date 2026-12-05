@@ -1,6 +1,5 @@
 package com.example.stock.controller;
 
-import com.example.stock.domain.Mouvement;
 import com.example.stock.domain.Produit;
 import com.example.stock.service.ProduitService;
 import com.example.stock.service.StockService;
@@ -8,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 import java.util.Map;
@@ -34,9 +34,10 @@ public class StockController {
 	}
 
 	@GetMapping("/mouvements")
-	public String mouvements(Model model) {
-		List<Mouvement> mouvements = stockService.derniersMouvements();
-		model.addAttribute("mouvements", mouvements);
+	public String mouvements(@RequestParam(required = false) Long produitId, Model model) {
+		model.addAttribute("mouvements", stockService.mouvements(produitId));
+		model.addAttribute("produits", produitService.lister(null));
+		model.addAttribute("produitId", produitId);
 		return "stock/mouvements";
 	}
 

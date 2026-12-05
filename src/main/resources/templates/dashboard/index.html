@@ -23,41 +23,26 @@
 		<div class="two-col">
 
 			<!-- Répartition par catégorie -->
-			<section class="panel"
-			         th:with="palette=${ {'#8FBFB0', '#6C98C8', '#E0A84C', '#E0866B', '#9B85C9', '#5CB874'} }">
+			<section class="panel">
 				<div class="panel-head">
 					<div>
 						<div class="panel-title">Répartition par catégorie</div>
-						<div class="panel-subtitle">Part de chaque catégorie dans le référentiel</div>
+						<div class="panel-subtitle">Nombre de produits par catégorie</div>
 					</div>
-					<a class="panel-link" th:href="@{/categories}">Gérer</a>
+					<a class="panel-link" th:href="@{/categories}" sec:authorize="hasRole('ADMIN')">Gérer</a>
 				</div>
 
-				<div th:if="${categories.isEmpty()}" class="empty">
+				<div th:if="${#lists.isEmpty(categories)}" class="empty">
 					<i class="bi bi-tags"></i>
 					Aucune catégorie configurée.
 				</div>
 
-				<div th:if="${!categories.isEmpty()}">
-					<div class="cat-stacked-bar" th:if="${produitsCount > 0}">
-						<div class="cat-segment"
-						     th:each="c, stat : ${categories}"
-						     th:if="${c.value > 0}"
-						     th:with="color=${palette[stat.index % #arrays.length(palette)]}, pct=${(c.value * 100.0) / produitsCount}"
-						     th:style="'width:' + ${pct} + '%;background:' + ${color}"
-						     th:title="${c.key + ' : ' + c.value + ' produit(s)'}"></div>
-					</div>
-					<div class="cat-stacked-bar" th:if="${produitsCount == 0}">
-						<div class="cat-segment" style="width:100%;background:var(--invio-raised);"></div>
-					</div>
-
+				<div th:if="${!#lists.isEmpty(categories)}">
 					<ul class="cat-grid-legend">
-						<li th:each="c, stat : ${categories}"
-						    th:with="color=${palette[stat.index % #arrays.length(palette)]},
-						             pct=${produitsCount == 0 ? 0 : (c.value * 100) / produitsCount}">
-							<span class="cat-dot" th:style="'background:' + ${color}"></span>
+						<li th:each="c : ${categories}">
+							<span class="cat-dot" style="background:var(--invio-mint);"></span>
 							<span class="cat-name" th:text="${c.key}">Catégorie</span>
-							<span class="cat-pct" th:text="${produitsCount == 0 ? c.value : pct + '%'}">0%</span>
+							<span class="cat-count" th:text="${c.value + ' produit(s)'}">0 produit(s)</span>
 						</li>
 					</ul>
 				</div>
@@ -70,21 +55,24 @@
 						<div class="panel-title">Bons à valider</div>
 						<div class="panel-subtitle">Brouillons en attente de validation</div>
 					</div>
-					<a class="panel-link" th:href="@{/bons-livraison}">Tout voir</a>
+					<div class="table-actions" sec:authorize="hasRole('ADMIN')">
+						<a class="btn-mint-outline" th:href="@{/bons-livraison/nouveau}" title="Nouveau BL">+ BL</a>
+						<a class="btn-mint-outline" th:href="@{/bons-sortie/nouveau}" title="Nouveau BS">+ BS</a>
+					</div>
 				</div>
 
-				<div th:if="${draftBL.isEmpty() and draftBS.isEmpty()}" class="empty">
-					<i class="bi bi-check2-circle"></i>
-					Aucun brouillon en attente de validation.
+				<div th:if="${#lists.isEmpty(draftBL) and #lists.isEmpty(draftBS)}" data-empty-state="drafts">
+					<div th:replace="~{fragments/schematics :: empty-slip('Aucun brouillon en attente de validation.', null)}"></div>
 				</div>
 
-				<ul class="doc-list" th:if="${!draftBL.isEmpty() or !draftBS.isEmpty()}">
+				<ul class="doc-list" th:if="${!#lists.isEmpty(draftBL) or !#lists.isEmpty(draftBS)}">
 					<li th:each="d : ${draftBL}">
 						<div class="doc-icon bl"><i class="bi bi-arrow-down"></i></div>
 						<div>
-							<a class="doc-ref text-decoration-none"
-							   th:href="@{/bons-livraison/{id}/modifier(id=${d.id})}"
+							<a class="doc-ref text-decoration-none" sec:authorize="hasRole('ADMIN')"
+							   th:href="@{/bons-livraison/{id}(id=${d.id})}"
 							   th:text="${d.reference}">BL-REF</a>
+							<span class="doc-ref" sec:authorize="!hasRole('ADMIN')" th:text="${d.reference}">BL-REF</span>
 							<div class="doc-meta">
 								<span th:text="${d.fournisseur?.nom} ?: 'Fournisseur'">Fournisseur</span>
 								· <span th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</span>
@@ -92,8 +80,9 @@
 						</div>
 						<div class="doc-actions">
 							<span class="pill brouillon">Brouillon</span>
-							<form th:action="@{/bons-livraison/{id}/valider(id=${d.id})}" method="post" class="m-0">
-								<button class="btn-mint-outline" type="submit">Valider</button>
+							<form th:action="@{/bons-livraison/{id}/valider(id=${d.id})}" method="post" class="m-0"
+							      sec:authorize="hasRole('ADMIN')">
+								<button class="btn-validate-pill" type="submit">Valider</button>
 							</form>
 						</div>
 					</li>
@@ -101,9 +90,10 @@
 					<li th:each="d : ${draftBS}">
 						<div class="doc-icon bs"><i class="bi bi-arrow-up"></i></div>
 						<div>
-							<a class="doc-ref text-decoration-none"
-							   th:href="@{/bons-sortie/{id}/modifier(id=${d.id})}"
+							<a class="doc-ref text-decoration-none" sec:authorize="hasRole('ADMIN')"
+							   th:href="@{/bons-sortie/{id}(id=${d.id})}"
 							   th:text="${d.reference}">BS-REF</a>
+							<span class="doc-ref" sec:authorize="!hasRole('ADMIN')" th:text="${d.reference}">BS-REF</span>
 							<div class="doc-meta">
 								<span th:text="${d.serviceBeneficiaire?.nom} ?: 'Service'">Service</span>
 								· <span th:text="${#temporals.format(d.date, 'dd/MM/yyyy')}">date</span>
@@ -111,8 +101,9 @@
 						</div>
 						<div class="doc-actions">
 							<span class="pill brouillon">Brouillon</span>
-							<form th:action="@{/bons-sortie/{id}/valider(id=${d.id})}" method="post" class="m-0">
-								<button class="btn-mint-outline" type="submit">Valider</button>
+							<form th:action="@{/bons-sortie/{id}/valider(id=${d.id})}" method="post" class="m-0"
+							      sec:authorize="hasRole('ADMIN')">
+								<button class="btn-validate-pill" type="submit">Valider</button>
 							</form>
 						</div>
 					</li>
@@ -139,12 +130,11 @@
 					</div>
 				</div>
 
-				<div th:if="${lowStock.isEmpty()}" class="empty">
-					<i class="bi bi-shield-check"></i>
-					Tous les produits sont au-dessus de leur seuil d'alerte.
+				<div th:if="${#lists.isEmpty(lowStock)}" data-empty-state="lowStock">
+					<div th:replace="~{fragments/schematics :: empty-slip('Tous les produits sont au-dessus de leur seuil d’alerte.', null)}"></div>
 				</div>
 
-				<div class="table-wrap" th:if="${!lowStock.isEmpty()}">
+				<div class="table-wrap" th:if="${!#lists.isEmpty(lowStock)}">
 					<table class="invio-table">
 						<thead>
 							<tr>
@@ -195,12 +185,11 @@
 					<span class="stamp-badge">Validé</span>
 				</div>
 
-				<div th:if="${mouvements.isEmpty()}" class="empty">
-					<i class="bi bi-arrow-left-right"></i>
-					Aucun mouvement enregistré pour le moment.
+				<div th:if="${#lists.isEmpty(mouvements)}" data-empty-state="mouvements">
+					<div th:replace="~{fragments/schematics :: empty-slip('Aucun mouvement enregistré pour le moment.', null)}"></div>
 				</div>
 
-				<ul class="timeline" th:if="${!mouvements.isEmpty()}">
+				<ul class="timeline" th:if="${!#lists.isEmpty(mouvements)}">
 					<li th:each="m : ${mouvements}">
 						<div class="tl-icon" th:classappend="${m.type.name() == 'ENTREE' ? 'entree' : 'sortie'}">
 							<i class="bi" th:classappend="${m.type.name() == 'ENTREE' ? 'bi-arrow-down' : 'bi-arrow-up'}"></i>
@@ -212,11 +201,17 @@
 								<strong class="mono" th:text="' ×' + ${m.quantite}">×10</strong>
 							</div>
 							<div class="tl-meta">
-								<span class="mono" th:text="${m.document.reference}">REF</span>
-								<span th:if="${m.document.fournisseur != null}"
-								      th:text="' · ' + ${m.document.fournisseur.nom}"></span>
-								<span th:if="${m.document.serviceBeneficiaire != null}"
-								      th:text="' · ' + ${m.document.serviceBeneficiaire.nom}"></span>
+								<a class="mono text-decoration-none" sec:authorize="hasRole('ADMIN')" th:if="${m.bonLivraison != null}"
+								   th:href="@{/bons-livraison/{id}(id=${m.bonLivraison.id})}"
+								   th:text="${m.referenceDocument}">REF</a>
+								<a class="mono text-decoration-none" sec:authorize="hasRole('ADMIN')" th:if="${m.bonSortie != null}"
+								   th:href="@{/bons-sortie/{id}(id=${m.bonSortie.id})}"
+								   th:text="${m.referenceDocument}">REF</a>
+								<span class="mono" sec:authorize="!hasRole('ADMIN')" th:text="${m.referenceDocument}">REF</span>
+								<span th:if="${m.fournisseurOrigine != null}"
+								      th:text="' · ' + ${m.fournisseurOrigine}"></span>
+								<span th:if="${m.serviceBeneficiaireOrigine != null}"
+								      th:text="' · ' + ${m.serviceBeneficiaireOrigine}"></span>
 							</div>
 						</div>
 						<div class="tl-time" th:text="${#temporals.format(m.date, 'dd/MM HH:mm')}">dd/MM</div>

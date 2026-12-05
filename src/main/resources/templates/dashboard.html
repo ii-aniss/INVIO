@@ -72,7 +72,7 @@
 				<div class="panel-title">Stock faible</div>
 				<a class="panel-link" th:href="@{/stock/alertes}">Tout voir</a>
 			</div>
-			<table class="invio-table" th:if="${!lowStock.isEmpty()}">
+			<table class="invio-table" th:if="${!#lists.isEmpty(lowStock)}">
 				<thead>
 					<tr><th>Produit</th><th>Stock</th><th>Seuil</th><th>�?tat</th></tr>
 				</thead>
@@ -89,7 +89,7 @@
 					</tr>
 				</tbody>
 			</table>
-			<div th:if="${lowStock.isEmpty()}" class="empty">Aucun produit en stock faible.</div>
+			<div th:if="${#lists.isEmpty(lowStock)}" class="empty">Aucun produit en stock faible.</div>
 		</section>
 
 		<!-- Recent movements -->
@@ -98,7 +98,7 @@
 				<div class="panel-title">Mouvements récents</div>
 				<a class="panel-link" th:href="@{/stock/mouvements}">Tout voir</a>
 			</div>
-			<ul class="timeline" th:if="${!mouvements.isEmpty()}">
+			<ul class="timeline" th:if="${!#lists.isEmpty(mouvements)}">
 				<li th:each="m : ${mouvements}">
 					<div class="tl-icon" th:classappend="${m.type.name() == 'ENTREE' ? 'entree' : 'sortie'}">
 						<i class="bi" th:classappend="${m.type.name() == 'ENTREE' ? 'bi-box-arrow-in-down' : 'bi-box-arrow-up'}"></i>
@@ -115,7 +115,7 @@
 					</div>
 				</li>
 			</ul>
-			<div th:if="${mouvements.isEmpty()}" class="empty">Aucun mouvement enregistré.</div>
+			<div th:if="${#lists.isEmpty(mouvements)}" class="empty">Aucun mouvement enregistré.</div>
 		</section>
 	</div>
 
@@ -127,10 +127,10 @@
 			<div class="panel-head">
 				<div class="panel-title">Brouillons à valider</div>
 			</div>
-			<div th:if="${draftBL.isEmpty() and draftBS.isEmpty()}" class="empty">
+			<div th:if="${#lists.isEmpty(draftBL) and #lists.isEmpty(draftBS)}" class="empty">
 				Aucun document en attente de validation.
 			</div>
-			<table class="invio-table" th:if="${!draftBL.isEmpty() or !draftBS.isEmpty()}">
+			<table class="invio-table" th:if="${!#lists.isEmpty(draftBL) or !#lists.isEmpty(draftBS)}">
 				<thead>
 					<tr><th>Référence</th><th>Type</th><th>Date</th></tr>
 				</thead>
@@ -154,13 +154,13 @@
 			<div class="panel-head">
 				<div class="panel-title">Catégories</div>
 			</div>
-			<ul class="cat-list" th:if="${!categories.isEmpty()}">
+			<ul class="cat-list" th:if="${!#lists.isEmpty(categories)}">
 				<li th:each="c : ${categories}">
 					<span th:text="${c.key}">Catégorie</span>
 					<span class="cat-count" th:text="${c.value} + ' produit(s)'">0 produit(s)</span>
 				</li>
 			</ul>
-			<div th:if="${categories.isEmpty()}" class="empty">Aucune catégorie.</div>
+			<div th:if="${#lists.isEmpty(categories)}" class="empty">Aucune catégorie.</div>
 		</section>
 	</div>
 

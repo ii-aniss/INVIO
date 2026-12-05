@@ -2,29 +2,45 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — État du stock')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='stock'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'stock')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#7FB5A8;">
 		<div>
 			<div class="subtitle">Consultation</div>
 			<h1 class="editorial">État du stock</h1>
 		</div>
 		<div class="page-head-actions">
+			<button type="button" class="btn-outline" onclick="window.print()">
+				<i class="bi bi-printer"></i> Imprimer
+			</button>
 			<a class="btn-outline" th:href="@{/stock/alertes}"><i class="bi bi-exclamation-triangle"></i> Alertes</a>
 			<a class="btn-outline" th:href="@{/stock/mouvements}"><i class="bi bi-arrow-left-right"></i> Mouvements</a>
 		</div>
 	</div>
 
-	<div class="panel">
-		<div class="table-wrap" th:if="${!produits.isEmpty()}">
+	<div class="panel ledger-panel" id="stockPanel" data-stamp="Inventaire">
+		<div class="module-toolbar">
+			<div class="filter-tabs" role="tablist" aria-label="Filtrer par état de stock">
+				<button type="button" class="filter-tab active" data-stock-filter="all">
+					Tous · <span th:text="${#lists.size(produits)}">0</span>
+				</button>
+				<button type="button" class="filter-tab" data-stock-filter="normal">Normal</button>
+				<button type="button" class="filter-tab" data-stock-filter="faible">Faible</button>
+				<button type="button" class="filter-tab" data-stock-filter="rupture">Rupture</button>
+			</div>
+			<div class="panel-subtitle">Situation en temps réel vs seuil d'alerte</div>
+		</div>
+
+		<div class="table-wrap" th:if="${!#lists.isEmpty(produits)}">
 			<table class="invio-table">
 				<thead>
 					<tr>
-						<th>Produit</th>
-						<th>Catégorie</th>
-						<th>Stock actuel</th>
-						<th>Seuil d'alerte</th>
-						<th>État</th>
+						<th class="col-code">Référence</th>
+						<th class="col-name">Désignation</th>
+						<th class="col-name">Catégorie</th>
+						<th class="col-num num">Stock actuel</th>
+						<th class="col-short">Jauge / Seuil</th>
+						<th class="col-status">État</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -32,33 +48,30 @@
 					    th:with="qte=${stocks.get(p.id)},
 					             isRupture=${qte <= 0},
 					             isFaible=${qte > 0 and qte <= p.seuilAlerte},
-					             ratio=${p.seuilAlerte <= 0 ? (qte > 0 ? 100 : 0) : (qte <= 0 ? 0 : (qte >= p.seuilAlerte * 2 ? 100 : (qte * 100) / (p.seuilAlerte * 2)))}">
-						<td class="prod-cell">
-							<div class="p-name" th:text="${p.designation}">Désignation</div>
-							<div class="p-code" th:text="${p.code}">CODE</div>
-						</td>
+					             state=${isRupture ? 'rupture' : (isFaible ? 'faible' : 'normal')}"
+					    th:attr="data-stock-state=${state}">
+						<td><span class="ledger-code" th:text="${p.code}">CODE</span></td>
+						<td class="prod-cell"><div class="p-name" th:text="${p.designation}">Désignation</div></td>
 						<td th:text="${p.categorie.nom}">Catégorie</td>
+						<td class="mono num" th:text="${qte + ' ' + p.unite.nom}">0</td>
 						<td>
 							<div class="stock-cell">
-								<span class="stock-cell-text" th:text="${qte + ' ' + p.unite.nom}">0</span>
-								<div class="stock-bar">
-									<span th:style="'width:' + ${ratio} + '%;background:' + (${isRupture} ? 'var(--invio-danger)' : (${isFaible} ? 'var(--invio-warning)' : 'var(--invio-success)'))"></span>
-								</div>
+								<div th:replace="~{fragments/schematics :: threshold-gauge(${qte}, ${p.seuilAlerte}, ${state})}"></div>
+								<span class="panel-subtitle mono" th:text="'Seuil : ' + ${p.seuilAlerte}">Seuil : 0</span>
 							</div>
 						</td>
-						<td class="mono" th:text="${p.seuilAlerte + ' ' + p.unite.nom}">0</td>
 						<td>
 							<span class="badge-stock"
-							      th:classappend="${isRupture ? 'rupture' : (isFaible ? 'faible' : 'normal')}"
+							      th:classappend="${state}"
 							      th:text="${isRupture ? 'Rupture' : (isFaible ? 'Faible' : 'Normal')}">Normal</span>
 						</td>
 					</tr>
 				</tbody>
 			</table>
 		</div>
-		<div th:if="${produits.isEmpty()}" class="empty">
-			<i class="bi bi-layers"></i>
-			Aucun produit en stock.
+
+		<div th:if="${#lists.isEmpty(produits)}" data-empty-state="produits">
+			<div th:replace="~{fragments/schematics :: empty-slip('Aucun produit en stock.', 'Ajoutez des produits au référentiel pour suivre leurs niveaux.')}"></div>
 		</div>
 	</div>
 </main>

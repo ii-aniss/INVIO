@@ -1,10 +1,13 @@
 package com.example.stock.controller;
 
 import com.example.stock.domain.ServiceBeneficiaire;
+import com.example.stock.service.MetierException;
 import com.example.stock.service.ServiceBeneficiaireService;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,14 +42,19 @@ public class ServiceBeneficiaireController {
 
 	@PostMapping
 	@PreAuthorize("hasRole('ADMIN')")
-	public String creer(@ModelAttribute("service") ServiceBeneficiaire service, RedirectAttributes ra) {
+	public String creer(@Valid @ModelAttribute("service") ServiceBeneficiaire service, BindingResult bindingResult,
+			RedirectAttributes ra) {
+		if (bindingResult.hasErrors()) {
+			return "services/form";
+		}
 		try {
 			serviceBeneficiaireService.creer(service);
 			ra.addFlashAttribute("succes", "Service créé.");
-		} catch (Exception e) {
-			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/services";
+		} catch (MetierException e) {
+			bindingResult.reject("global", e.getMessage());
+			return "services/form";
 		}
-		return "redirect:/services";
 	}
 
 	@GetMapping("/{id}/modifier")
@@ -59,14 +67,21 @@ public class ServiceBeneficiaireController {
 	@PostMapping("/{id}/modifier")
 	@PreAuthorize("hasRole('ADMIN')")
 	public String mettreAJour(@PathVariable Long id,
-			@ModelAttribute("service") ServiceBeneficiaire service, RedirectAttributes ra) {
+			@Valid @ModelAttribute("service") ServiceBeneficiaire service, BindingResult bindingResult,
+			RedirectAttributes ra) {
+		if (bindingResult.hasErrors()) {
+			service.setId(id);
+			return "services/form";
+		}
 		try {
 			serviceBeneficiaireService.modifier(id, service);
 			ra.addFlashAttribute("succes", "Service modifié.");
-		} catch (Exception e) {
-			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/services";
+		} catch (MetierException e) {
+			service.setId(id);
+			bindingResult.reject("global", e.getMessage());
+			return "services/form";
 		}
-		return "redirect:/services";
 	}
 
 	@PostMapping("/{id}/supprimer")
@@ -75,7 +90,7 @@ public class ServiceBeneficiaireController {
 		try {
 			serviceBeneficiaireService.supprimer(id);
 			ra.addFlashAttribute("succes", "Service supprimé.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/services";

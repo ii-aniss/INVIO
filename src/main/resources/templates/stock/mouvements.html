@@ -1,33 +1,59 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<html xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Mouvements de stock')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='mouvements'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'mouvements')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#7FB5A8;">
 		<div>
-			<div class="subtitle">Consultation</div>
+			<div class="subtitle">Consultation · Journal</div>
 			<h1 class="editorial">Mouvements de stock</h1>
 		</div>
 		<div class="page-head-actions">
+			<button type="button" class="btn-outline" onclick="window.print()">
+				<i class="bi bi-printer"></i> Imprimer
+			</button>
 			<a class="btn-outline" th:href="@{/stock}"><i class="bi bi-layers"></i> État du stock</a>
 		</div>
 	</div>
 
-	<div class="panel">
-		<div class="table-wrap" th:if="${!mouvements.isEmpty()}">
+	<div class="panel ledger-panel" id="mvtPanel" data-stamp="Journal des mouvements">
+		<div class="module-toolbar">
+			<div class="filter-tabs" role="tablist" aria-label="Filtrer par type de mouvement">
+				<button type="button" class="filter-tab active" data-mvt-filter="all">
+					Tous · <span th:text="${#lists.size(mouvements)}">0</span>
+				</button>
+				<button type="button" class="filter-tab" data-mvt-filter="ENTREE">Entrées</button>
+				<button type="button" class="filter-tab" data-mvt-filter="SORTIE">Sorties</button>
+			</div>
+			<form th:action="@{/stock/mouvements}" method="get">
+				<div class="form-group" style="min-width:220px;margin:0;">
+					<label for="produitId">Filtrer par produit</label>
+					<select id="produitId" name="produitId" onchange="this.form.submit()">
+						<option value="">Tous les produits (10 derniers)</option>
+						<option th:each="p : ${produits}" th:value="${p.id}"
+						        th:text="${p.code + ' — ' + p.designation}"
+						        th:selected="${p.id == produitId}">Produit</option>
+					</select>
+				</div>
+			</form>
+			<span class="stamp-pill VALIDE">Validé</span>
+		</div>
+
+		<div class="table-wrap" th:if="${!#lists.isEmpty(mouvements)}">
 			<table class="invio-table">
 				<thead>
 					<tr>
-						<th>Date</th>
-						<th>Type</th>
-						<th>Produit</th>
-						<th>Quantité</th>
-						<th>Document</th>
+						<th class="col-date">Date</th>
+						<th class="col-short">Type</th>
+						<th class="col-name">Produit</th>
+						<th class="col-num num">Quantité</th>
+						<th class="col-code">Document</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr th:each="m : ${mouvements}">
+					<tr th:each="m : ${mouvements}" th:attr="data-mvt-type=${m.type.name()}">
 						<td class="mono" th:text="${#temporals.format(m.date, 'dd/MM/yyyy HH:mm')}">date</td>
 						<td>
 							<span class="pill"
@@ -38,15 +64,26 @@
 							<div class="p-name" th:text="${m.produit.designation}">Désignation</div>
 							<div class="p-code" th:text="${m.produit.code}">CODE</div>
 						</td>
-						<td class="mono" th:text="${(m.type.name() == 'ENTREE' ? '+' : '-') + m.quantite + ' ' + m.produit.unite.nom}">0</td>
-						<td class="mono" th:text="${m.document.reference}">REF</td>
+						<td class="mono num" th:text="${(m.type.name() == 'ENTREE' ? '+' : '-') + m.quantite + ' ' + m.produit.unite.nom}">0</td>
+						<td>
+							<a class="ledger-code text-decoration-none" sec:authorize="hasRole('ADMIN')"
+							   th:if="${m.bonLivraison != null}"
+							   th:href="@{/bons-livraison/{id}(id=${m.bonLivraison.id})}"
+							   th:text="${m.referenceDocument}">REF</a>
+							<a class="ledger-code text-decoration-none" sec:authorize="hasRole('ADMIN')"
+							   th:if="${m.bonSortie != null}"
+							   th:href="@{/bons-sortie/{id}(id=${m.bonSortie.id})}"
+							   th:text="${m.referenceDocument}">REF</a>
+							<span class="ledger-code" sec:authorize="!hasRole('ADMIN')"
+							      th:text="${m.referenceDocument}">REF</span>
+						</td>
 					</tr>
 				</tbody>
 			</table>
 		</div>
-		<div th:if="${mouvements.isEmpty()}" class="empty">
-			<i class="bi bi-arrow-left-right"></i>
-			Aucun mouvement enregistré.
+
+		<div th:if="${#lists.isEmpty(mouvements)}" data-empty-state="mouvements">
+			<div th:replace="~{fragments/schematics :: empty-slip('Aucun mouvement enregistré.', 'Les mouvements apparaissent automatiquement dès la validation d’un bon.')}"></div>
 		</div>
 	</div>
 </main>

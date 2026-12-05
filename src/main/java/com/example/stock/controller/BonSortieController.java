@@ -1,12 +1,13 @@
 package com.example.stock.controller;
 
-import com.example.stock.domain.Document;
+import com.example.stock.domain.BonSortie;
 import com.example.stock.domain.StatutDocument;
-import com.example.stock.domain.TypeDocument;
-import com.example.stock.repository.ProduitRepository;
-import com.example.stock.repository.ServiceBeneficiaireRepository;
-import com.example.stock.service.DocumentService;
-import com.example.stock.service.DocumentService.LigneSaisie;
+import com.example.stock.service.BonSortieService;
+import com.example.stock.service.BonSortieService.LigneSaisie;
+import com.example.stock.service.MetierException;
+import com.example.stock.service.ProduitService;
+import com.example.stock.service.ServiceBeneficiaireService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,35 +18,46 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @Controller
 @RequestMapping("/bons-sortie")
+@PreAuthorize("hasRole('ADMIN')")
 public class BonSortieController {
 
-	private final DocumentService documentService;
-	private final ServiceBeneficiaireRepository serviceBeneficiaireRepository;
-	private final ProduitRepository produitRepository;
+	private final BonSortieService bonSortieService;
+	private final ServiceBeneficiaireService serviceBeneficiaireService;
+	private final ProduitService produitService;
 
-	public BonSortieController(DocumentService documentService,
-			ServiceBeneficiaireRepository serviceBeneficiaireRepository,
-			ProduitRepository produitRepository) {
-		this.documentService = documentService;
-		this.serviceBeneficiaireRepository = serviceBeneficiaireRepository;
-		this.produitRepository = produitRepository;
+	public BonSortieController(BonSortieService bonSortieService,
+			ServiceBeneficiaireService serviceBeneficiaireService, ProduitService produitService) {
+		this.bonSortieService = bonSortieService;
+		this.serviceBeneficiaireService = serviceBeneficiaireService;
+		this.produitService = produitService;
 	}
 
 	@GetMapping
 	public String liste(Model model) {
-		model.addAttribute("documents", documentService.lister(TypeDocument.BS, null));
+		model.addAttribute("documents", bonSortieService.lister(null));
 		return "documents/bs-liste";
+	}
+
+	@GetMapping("/{id}")
+	public String details(@PathVariable Long id, Model model, RedirectAttributes ra) {
+		try {
+			model.addAttribute("document", bonSortieService.parId(id));
+			return "documents/bs-details";
+		} catch (MetierException e) {
+			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/bons-sortie";
+		}
 	}
 
 	@GetMapping("/nouveau")
 	public String nouveau(Model model) {
-		model.addAttribute("services", serviceBeneficiaireRepository.findAllByOrderByNomAsc());
-		model.addAttribute("produits", produitRepository.findAllByOrderByDesignationAsc());
+		model.addAttribute("document", null);
+		model.addAttribute("services", serviceBeneficiaireService.lister(null));
+		model.addAttribute("produits", produitService.lister(null));
 		model.addAttribute("date", LocalDate.now());
 		return "documents/bs-form";
 	}
@@ -54,31 +66,34 @@ public class BonSortieController {
 	public String creer(@RequestParam(required = false) Long serviceId,
 			@RequestParam(required = false) LocalDate date,
 			@RequestParam(required = false) String commentaire,
-			@RequestParam("produitId") List<Long> produitIds,
-			@RequestParam("quantite") List<Integer> quantites,
+			@RequestParam(name = "produitId", required = false) List<Long> produitIds,
+			@RequestParam(name = "quantite", required = false) List<Integer> quantites,
 			RedirectAttributes ra) {
 		try {
-			List<LigneSaisie> lignes = new ArrayList<>();
-			for (int i = 0; i < produitIds.size(); i++) {
-				lignes.add(new LigneSaisie(produitIds.get(i), quantites.get(i)));
-			}
-			documentService.creer(TypeDocument.BS, null, serviceId, date, commentaire, lignes);
+			bonSortieService.creer(null, serviceId, date, commentaire, saisirLignes(produitIds, quantites));
 			ra.addFlashAttribute("succes", "Bon de sortie créé en brouillon.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-sortie";
 	}
 
 	@GetMapping("/{id}/modifier")
-	public String modifier(@PathVariable Long id, Model model) {
-		Document doc = documentService.parId(id);
+	public String modifier(@PathVariable Long id, Model model, RedirectAttributes ra) {
+		BonSortie doc;
+		try {
+			doc = bonSortieService.parId(id);
+		} catch (MetierException e) {
+			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/bons-sortie";
+		}
 		if (doc.getStatut() != StatutDocument.BROUILLON) {
-			throw new IllegalStateException("Seuls les brouillons sont modifiables.");
+			ra.addFlashAttribute("erreur", "Seuls les brouillons sont modifiables.");
+			return "redirect:/bons-sortie";
 		}
 		model.addAttribute("document", doc);
-		model.addAttribute("services", serviceBeneficiaireRepository.findAllByOrderByNomAsc());
-		model.addAttribute("produits", produitRepository.findAllByOrderByDesignationAsc());
+		model.addAttribute("services", serviceBeneficiaireService.lister(null));
+		model.addAttribute("produits", produitService.lister(null));
 		return "documents/bs-form";
 	}
 
@@ -87,17 +102,13 @@ public class BonSortieController {
 			@RequestParam(required = false) Long serviceId,
 			@RequestParam(required = false) LocalDate date,
 			@RequestParam(required = false) String commentaire,
-			@RequestParam("produitId") List<Long> produitIds,
-			@RequestParam("quantite") List<Integer> quantites,
+			@RequestParam(name = "produitId", required = false) List<Long> produitIds,
+			@RequestParam(name = "quantite", required = false) List<Integer> quantites,
 			RedirectAttributes ra) {
 		try {
-			List<LigneSaisie> lignes = new ArrayList<>();
-			for (int i = 0; i < produitIds.size(); i++) {
-				lignes.add(new LigneSaisie(produitIds.get(i), quantites.get(i)));
-			}
-			documentService.modifier(id, null, serviceId, date, commentaire, lignes);
+			bonSortieService.modifier(id, null, serviceId, date, commentaire, saisirLignes(produitIds, quantites));
 			ra.addFlashAttribute("succes", "Bon de sortie modifié.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-sortie";
@@ -106,9 +117,9 @@ public class BonSortieController {
 	@PostMapping("/{id}/valider")
 	public String valider(@PathVariable Long id, RedirectAttributes ra) {
 		try {
-			documentService.valider(id);
+			bonSortieService.valider(id);
 			ra.addFlashAttribute("succes", "Bon de sortie validé. Stock mis à jour.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-sortie";
@@ -117,11 +128,25 @@ public class BonSortieController {
 	@PostMapping("/{id}/annuler")
 	public String annuler(@PathVariable Long id, RedirectAttributes ra) {
 		try {
-			documentService.annuler(id);
+			bonSortieService.annuler(id);
 			ra.addFlashAttribute("succes", "Bon de sortie annulé.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-sortie";
+	}
+
+	private List<LigneSaisie> saisirLignes(List<Long> produitIds, List<Integer> quantites) {
+		if (produitIds == null && quantites == null) {
+			return List.of();
+		}
+		if (produitIds == null || quantites == null || produitIds.size() != quantites.size()) {
+			throw new MetierException("Les produits et les quantités des lignes sont incomplets.");
+		}
+		List<LigneSaisie> lignes = new java.util.ArrayList<>();
+		for (int index = 0; index < produitIds.size(); index++) {
+			lignes.add(new LigneSaisie(produitIds.get(index), quantites.get(index)));
+		}
+		return lignes;
 	}
 }

@@ -1,12 +1,13 @@
 package com.example.stock.controller;
 
-import com.example.stock.domain.Document;
+import com.example.stock.domain.BonLivraison;
 import com.example.stock.domain.StatutDocument;
-import com.example.stock.domain.TypeDocument;
-import com.example.stock.repository.FournisseurRepository;
-import com.example.stock.repository.ProduitRepository;
-import com.example.stock.service.DocumentService;
-import com.example.stock.service.DocumentService.LigneSaisie;
+import com.example.stock.service.BonLivraisonService;
+import com.example.stock.service.BonLivraisonService.LigneSaisie;
+import com.example.stock.service.FournisseurService;
+import com.example.stock.service.MetierException;
+import com.example.stock.service.ProduitService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,34 +18,46 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @Controller
 @RequestMapping("/bons-livraison")
+@PreAuthorize("hasRole('ADMIN')")
 public class BonLivraisonController {
 
-	private final DocumentService documentService;
-	private final FournisseurRepository fournisseurRepository;
-	private final ProduitRepository produitRepository;
+	private final BonLivraisonService bonLivraisonService;
+	private final FournisseurService fournisseurService;
+	private final ProduitService produitService;
 
-	public BonLivraisonController(DocumentService documentService,
-			FournisseurRepository fournisseurRepository, ProduitRepository produitRepository) {
-		this.documentService = documentService;
-		this.fournisseurRepository = fournisseurRepository;
-		this.produitRepository = produitRepository;
+	public BonLivraisonController(BonLivraisonService bonLivraisonService, FournisseurService fournisseurService,
+			ProduitService produitService) {
+		this.bonLivraisonService = bonLivraisonService;
+		this.fournisseurService = fournisseurService;
+		this.produitService = produitService;
 	}
 
 	@GetMapping
 	public String liste(Model model) {
-		model.addAttribute("documents", documentService.lister(TypeDocument.BL, null));
+		model.addAttribute("documents", bonLivraisonService.lister(null));
 		return "documents/bl-liste";
+	}
+
+	@GetMapping("/{id}")
+	public String details(@PathVariable Long id, Model model, RedirectAttributes ra) {
+		try {
+			model.addAttribute("document", bonLivraisonService.parId(id));
+			return "documents/bl-details";
+		} catch (MetierException e) {
+			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/bons-livraison";
+		}
 	}
 
 	@GetMapping("/nouveau")
 	public String nouveau(Model model) {
-		model.addAttribute("fournisseurs", fournisseurRepository.findAllByOrderByNomAsc());
-		model.addAttribute("produits", produitRepository.findAllByOrderByDesignationAsc());
+		model.addAttribute("document", null);
+		model.addAttribute("fournisseurs", fournisseurService.lister(null));
+		model.addAttribute("produits", produitService.lister(null));
 		model.addAttribute("date", LocalDate.now());
 		return "documents/bl-form";
 	}
@@ -53,31 +66,36 @@ public class BonLivraisonController {
 	public String creer(@RequestParam(required = false) Long fournisseurId,
 			@RequestParam(required = false) LocalDate date,
 			@RequestParam(required = false) String commentaire,
-			@RequestParam("produitId") List<Long> produitIds,
-			@RequestParam("quantite") List<Integer> quantites,
+			@RequestParam(name = "produitId", required = false) List<Long> produitIds,
+			@RequestParam(name = "quantite", required = false) List<Integer> quantites,
+			@RequestParam(name = "prixUnitaire", required = false) List<Double> prixUnitaires,
 			RedirectAttributes ra) {
 		try {
-			List<LigneSaisie> lignes = new ArrayList<>();
-			for (int i = 0; i < produitIds.size(); i++) {
-				lignes.add(new LigneSaisie(produitIds.get(i), quantites.get(i)));
-			}
-			documentService.creer(TypeDocument.BL, fournisseurId, null, date, commentaire, lignes);
+			bonLivraisonService.creer(null, fournisseurId, date, commentaire,
+					saisirLignes(produitIds, quantites, prixUnitaires));
 			ra.addFlashAttribute("succes", "Bon de livraison créé en brouillon.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-livraison";
 	}
 
 	@GetMapping("/{id}/modifier")
-	public String modifier(@PathVariable Long id, Model model) {
-		Document doc = documentService.parId(id);
+	public String modifier(@PathVariable Long id, Model model, RedirectAttributes ra) {
+		BonLivraison doc;
+		try {
+			doc = bonLivraisonService.parId(id);
+		} catch (MetierException e) {
+			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/bons-livraison";
+		}
 		if (doc.getStatut() != StatutDocument.BROUILLON) {
-			throw new IllegalStateException("Seuls les brouillons sont modifiables.");
+			ra.addFlashAttribute("erreur", "Seuls les brouillons sont modifiables.");
+			return "redirect:/bons-livraison";
 		}
 		model.addAttribute("document", doc);
-		model.addAttribute("fournisseurs", fournisseurRepository.findAllByOrderByNomAsc());
-		model.addAttribute("produits", produitRepository.findAllByOrderByDesignationAsc());
+		model.addAttribute("fournisseurs", fournisseurService.lister(null));
+		model.addAttribute("produits", produitService.lister(null));
 		return "documents/bl-form";
 	}
 
@@ -86,17 +104,15 @@ public class BonLivraisonController {
 			@RequestParam(required = false) Long fournisseurId,
 			@RequestParam(required = false) LocalDate date,
 			@RequestParam(required = false) String commentaire,
-			@RequestParam("produitId") List<Long> produitIds,
-			@RequestParam("quantite") List<Integer> quantites,
+			@RequestParam(name = "produitId", required = false) List<Long> produitIds,
+			@RequestParam(name = "quantite", required = false) List<Integer> quantites,
+			@RequestParam(name = "prixUnitaire", required = false) List<Double> prixUnitaires,
 			RedirectAttributes ra) {
 		try {
-			List<LigneSaisie> lignes = new ArrayList<>();
-			for (int i = 0; i < produitIds.size(); i++) {
-				lignes.add(new LigneSaisie(produitIds.get(i), quantites.get(i)));
-			}
-			documentService.modifier(id, fournisseurId, null, date, commentaire, lignes);
+			bonLivraisonService.modifier(id, null, fournisseurId, date, commentaire,
+					saisirLignes(produitIds, quantites, prixUnitaires));
 			ra.addFlashAttribute("succes", "Bon de livraison modifié.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-livraison";
@@ -105,9 +121,9 @@ public class BonLivraisonController {
 	@PostMapping("/{id}/valider")
 	public String valider(@PathVariable Long id, RedirectAttributes ra) {
 		try {
-			documentService.valider(id);
+			bonLivraisonService.valider(id);
 			ra.addFlashAttribute("succes", "Bon de livraison validé. Stock mis à jour.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-livraison";
@@ -116,11 +132,28 @@ public class BonLivraisonController {
 	@PostMapping("/{id}/annuler")
 	public String annuler(@PathVariable Long id, RedirectAttributes ra) {
 		try {
-			documentService.annuler(id);
+			bonLivraisonService.annuler(id);
 			ra.addFlashAttribute("succes", "Bon de livraison annulé.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/bons-livraison";
+	}
+
+	private List<LigneSaisie> saisirLignes(List<Long> produitIds, List<Integer> quantites,
+			List<Double> prixUnitaires) {
+		if (produitIds == null && quantites == null && prixUnitaires == null) {
+			return List.of();
+		}
+		if (produitIds == null || quantites == null || produitIds.size() != quantites.size()
+				|| (prixUnitaires != null && prixUnitaires.size() != produitIds.size())) {
+			throw new MetierException("Les produits, quantités et prix des lignes sont incomplets.");
+		}
+		List<LigneSaisie> lignes = new java.util.ArrayList<>();
+		for (int index = 0; index < produitIds.size(); index++) {
+			Double prix = prixUnitaires == null ? null : prixUnitaires.get(index);
+			lignes.add(new LigneSaisie(produitIds.get(index), quantites.get(index), prix));
+		}
+		return lignes;
 	}
 }

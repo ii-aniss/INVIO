@@ -2,6 +2,7 @@ package com.example.stock.controller;
 
 import com.example.stock.domain.Fournisseur;
 import com.example.stock.service.FournisseurService;
+import com.example.stock.service.MetierException;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -32,6 +33,12 @@ public class FournisseurController {
 		return "fournisseurs/liste";
 	}
 
+	@GetMapping("/{id}")
+	public String details(@PathVariable Long id, Model model) {
+		model.addAttribute("fournisseur", fournisseurService.parId(id));
+		return "fournisseurs/details";
+	}
+
 	@GetMapping("/nouveau")
 	@PreAuthorize("hasRole('ADMIN')")
 	public String nouveau(Model model) {
@@ -50,7 +57,7 @@ public class FournisseurController {
 			fournisseurService.creer(fournisseur);
 			ra.addFlashAttribute("succes", "Fournisseur créé.");
 			return "redirect:/fournisseurs";
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			bindingResult.reject("global", e.getMessage());
 			return "fournisseurs/form";
 		}
@@ -75,7 +82,7 @@ public class FournisseurController {
 			fournisseurService.modifier(id, fournisseur);
 			ra.addFlashAttribute("succes", "Fournisseur modifié.");
 			return "redirect:/fournisseurs";
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			bindingResult.reject("global", e.getMessage());
 			return "fournisseurs/form";
 		}
@@ -87,7 +94,7 @@ public class FournisseurController {
 		try {
 			fournisseurService.supprimer(id);
 			ra.addFlashAttribute("succes", "Fournisseur supprimé.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/fournisseurs";

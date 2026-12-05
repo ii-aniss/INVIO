@@ -3,19 +3,24 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 <head th:replace="~{fragments/layout :: head('INVIO — Services bénéficiaires')}"></head>
 <body>
-<div th:replace="~{fragments/layout :: layout(~{::main})}" th:with="active='services'">
+<div th:replace="~{fragments/layout :: layout(~{::main}, 'services')}">
 <main>
-	<div class="page-head">
+	<div class="page-head" style="--page-accent:#9B85C9;">
 		<div>
-			<div class="subtitle">Référentiels</div>
+			<div class="subtitle">Référentiels · Destinataires</div>
 			<h1 class="editorial">Services bénéficiaires</h1>
 		</div>
-		<a class="btn-invio-mint" sec:authorize="hasRole('ADMIN')" th:href="@{/services/nouveau}">
-			<i class="bi bi-plus-lg"></i> Nouveau service
-		</a>
+		<div class="page-head-actions">
+			<button type="button" class="btn-outline" onclick="window.print()">
+				<i class="bi bi-printer"></i> Imprimer
+			</button>
+			<a class="btn-invio-mint" sec:authorize="hasRole('ADMIN')" th:href="@{/services/nouveau}">
+				<i class="bi bi-plus-lg"></i> Nouveau service
+			</a>
+		</div>
 	</div>
 
-	<div class="panel">
+	<div class="panel ledger-panel" data-stamp="Registre · Services">
 		<div class="module-toolbar">
 			<form class="module-search-form" th:action="@{/services}" method="get">
 				<input class="module-search-input" type="text" name="recherche" th:value="${recherche}"
@@ -26,15 +31,15 @@
 			<div class="panel-subtitle" th:text="${#lists.size(services)} + ' service(s)'">0 service(s)</div>
 		</div>
 
-		<div class="table-wrap" th:if="${!services.isEmpty()}">
+		<div class="table-wrap" th:if="${!#lists.isEmpty(services)}">
 			<table class="invio-table">
 				<thead>
 					<tr>
-						<th>Nom</th>
-						<th>Responsable</th>
-						<th>Téléphone</th>
-						<th>Localisation</th>
-						<th sec:authorize="hasRole('ADMIN')">Actions</th>
+						<th class="col-name">Nom</th>
+						<th class="col-name">Responsable</th>
+						<th class="col-mono">Téléphone</th>
+						<th class="col-name">Localisation</th>
+						<th class="no-print-col actions-col" sec:authorize="hasRole('ADMIN')">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -43,7 +48,7 @@
 						<td th:text="${s.responsable} ?: '—'">—</td>
 						<td class="mono" th:text="${s.telephone} ?: '—'">—</td>
 						<td th:text="${s.localisation} ?: '—'">—</td>
-						<td sec:authorize="hasRole('ADMIN')">
+						<td class="no-print-col actions-col" sec:authorize="hasRole('ADMIN')">
 							<div class="table-actions">
 								<a class="btn-mint-outline" th:href="@{/services/{id}/modifier(id=${s.id})}">Modifier</a>
 								<form th:action="@{/services/{id}/supprimer(id=${s.id})}" method="post" class="m-0"
@@ -56,9 +61,9 @@
 				</tbody>
 			</table>
 		</div>
-		<div th:if="${services.isEmpty()}" class="empty">
-			<i class="bi bi-building"></i>
-			Aucun service enregistré.
+
+		<div th:if="${#lists.isEmpty(services)}" data-empty-state="services">
+			<div th:replace="~{fragments/schematics :: empty-slip('Aucun service enregistré.', 'Ajoutez des services bénéficiaires pour émettre des bons de sortie.')}"></div>
 		</div>
 	</div>
 </main>

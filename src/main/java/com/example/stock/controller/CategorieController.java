@@ -2,9 +2,12 @@ package com.example.stock.controller;
 
 import com.example.stock.domain.Categorie;
 import com.example.stock.service.CategorieService;
+import com.example.stock.service.MetierException;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,14 +40,19 @@ public class CategorieController {
 
 	@PostMapping
 	@PreAuthorize("hasRole('ADMIN')")
-	public String creer(@ModelAttribute("categorie") Categorie categorie, RedirectAttributes ra) {
+	public String creer(@Valid @ModelAttribute("categorie") Categorie categorie, BindingResult bindingResult,
+			RedirectAttributes ra) {
+		if (bindingResult.hasErrors()) {
+			return "categories/form";
+		}
 		try {
 			categorieService.creer(categorie);
 			ra.addFlashAttribute("succes", "Catégorie créée.");
-		} catch (Exception e) {
-			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/categories";
+		} catch (MetierException e) {
+			bindingResult.reject("global", e.getMessage());
+			return "categories/form";
 		}
-		return "redirect:/categories";
 	}
 
 	@GetMapping("/{id}/modifier")
@@ -56,15 +64,21 @@ public class CategorieController {
 
 	@PostMapping("/{id}/modifier")
 	@PreAuthorize("hasRole('ADMIN')")
-	public String mettreAJour(@PathVariable Long id, @ModelAttribute("categorie") Categorie categorie,
-			RedirectAttributes ra) {
+	public String mettreAJour(@PathVariable Long id, @Valid @ModelAttribute("categorie") Categorie categorie,
+			BindingResult bindingResult, RedirectAttributes ra) {
+		if (bindingResult.hasErrors()) {
+			categorie.setId(id);
+			return "categories/form";
+		}
 		try {
 			categorieService.modifier(id, categorie);
 			ra.addFlashAttribute("succes", "Catégorie modifiée.");
-		} catch (Exception e) {
-			ra.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/categories";
+		} catch (MetierException e) {
+			categorie.setId(id);
+			bindingResult.reject("global", e.getMessage());
+			return "categories/form";
 		}
-		return "redirect:/categories";
 	}
 
 	@PostMapping("/{id}/supprimer")
@@ -73,7 +87,7 @@ public class CategorieController {
 		try {
 			categorieService.supprimer(id);
 			ra.addFlashAttribute("succes", "Catégorie supprimée.");
-		} catch (Exception e) {
+		} catch (MetierException e) {
 			ra.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/categories";

@@ -14,5 +14,7 @@ public interface MouvementRepository extends JpaRepository<Mouvement, Long> {
 
 	List<Mouvement> findByProduitId(Long produitId);
 
+	boolean existsByProduitId(Long produitId);
+
 	List<Mouvement> findByTypeOrderByDateDesc(TypeMouvement type);
 }
